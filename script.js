@@ -1565,15 +1565,37 @@ function testoValore(p, idx){
 }
 // valore calcolato in modo approssimato: passi irregolari (caster) o arrotondati (molle)
 function valoreApprossimato(p){ return !!p.passo_variabile || p.unita === 'N/m'; }
+// Valori minimi consigliati (dati: valori_minimi_consigliati): sotto un certo valore fisico il parametro è anomalo e il consiglio di ridurlo non lo supera
+// (oggi: toe posteriore sotto +0,05° per tutte le auto tranne la Ford Mustang GT3). Ritorna l'indice minimo e la regola, o null.
+function minimoRegola(par, p){
+  const cfg = DATA.valori_minimi_consigliati, auto = getValoriAuto();
+  if(!cfg || !auto || p.valore_a_indice_min == null || p.valore_a_indice_max == null) return null;
+  const r = cfg.regole.find(x => x.parametro === par && (!x.escludi_auto || !x.escludi_auto.includes(auto.auto_app)));
+  if(!r) return null;
+  const passoReale = (p.valore_a_indice_max - p.valore_a_indice_min) / (p.indice_max - p.indice_min);
+  if(!passoReale) return null;
+  const idx = p.indice_min + Math.ceil((r.valore_min - p.valore_a_indice_min) / passoReale - 1e-9);
+  return { idx: Math.min(p.indice_max, Math.max(p.indice_min, idx)), regola: r };
+}
+// testo di «già al limite» (o di valore anomalo, se il limite viene da una regola dei valori minimi)
+function testoLimite(m){
+  if(m.regola) return (m.sottoMinimo ? m.regola.nota : (m.regola.nota_al_minimo || m.regola.nota)).replace('{valore}', m.da);   // sotto il minimo = valore anomalo; esattamente al minimo = solo «già al minimo»
+  return 'il tuo valore (' + m.da + ') è già al ' + (m.pratico != null ? 'minimo consigliato per questa auto (sotto ' + m.pratico + ' è inguidabile)' : m.verso + ' del range');
+}
 // Movimento del consiglio a partire dal valore attuale dell'utente (null se non impostato)
 function movimento(p, par, segno, richiesto){
   const cur = setupAttuale(par);
   if(cur === null || !segno) return null;
   // limite_pratico_min (dati): sotto questo valore l'auto non è guidabile, il consiglio di ridurre non lo supera
-  const minimo = p.limite_pratico_min != null ? Math.max(p.indice_min, Math.min(p.limite_pratico_min, cur)) : p.indice_min;
+  let minimo = p.limite_pratico_min != null ? Math.max(p.indice_min, Math.min(p.limite_pratico_min, cur)) : p.indice_min;
+  // valori_minimi_consigliati: stessa cosa, con un valore fisico (se l'utente è già sotto il minimo, il consiglio resta fermo e compare la nota)
+  const mr = segno < 0 ? minimoRegola(par, p) : null;
+  const vincoloRegola = mr ? Math.min(mr.idx, cur) : null;
+  if(mr) minimo = Math.max(minimo, vincoloRegola);
   const nuovo = Math.min(p.indice_max, Math.max(minimo, cur + segno * richiesto));
   const applicato = Math.abs(nuovo - cur);
   return {
+    regola: mr && nuovo === minimo && vincoloRegola === minimo ? mr.regola : null, sottoMinimo: !!mr && cur < mr.idx,
     par, cur, nuovo, richiesto, applicato, pratico: segno < 0 && p.limite_pratico_min != null && nuovo === minimo && minimo > p.indice_min ? p.limite_pratico_min : null,
     bloccato: applicato === 0, parziale: applicato > 0 && applicato < richiesto,
     verso: segno > 0 ? 'massimo' : 'minimo',
@@ -2467,10 +2489,10 @@ function renderResults(){
       movs.forEach(([pre, m])=>{
         if(!m){ tuttiBloccati = false; return; }
         if(m.bloccato){
-          noteLimite.push(pre + 'il tuo valore (' + m.da + ') è già al ' + (m.pratico != null ? 'minimo consigliato per questa auto (sotto ' + m.pratico + ' è inguidabile)' : m.verso + ' del range'));
+          noteLimite.push(pre + testoLimite(m));
         } else {
           tuttiBloccati = false;
-          if(m.parziale) noteLimite.push(pre + 'limitato dal range: ' + m.applicato + ' click invece di ' + m.richiesto + ' (arrivi al ' + (m.pratico != null ? 'minimo consigliato, ' + m.pratico : m.verso) + ').');
+          if(m.parziale) noteLimite.push(pre + 'limitato dal range: ' + m.applicato + ' click invece di ' + m.richiesto + ' (arrivi al ' + (m.pratico != null ? 'minimo consigliato, ' + m.pratico : (m.regola ? 'minimo consigliato, ' + m.a : m.verso)) + ').');
         }
       });
       const notePista = a.notePista;
@@ -2553,7 +2575,7 @@ function renderResults(){
           + '<b>Già al limite</b><span class="facolt-n">'+bloccate.length+'</span><svg viewBox="0 0 12 8" width="11" height="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>'
           + '<div class="facolt-corpo"><div class="facolt-corpo-in"><p class="tier-desc">Consigli che qui non servono: il tuo valore è già al limite nella direzione consigliata.</p>';
     bloccate.forEach(({ a, mv })=>{
-      const note = mv.movs.map(([pre, m]) => pre + 'il tuo valore (' + m.da + ') è già al ' + (m.pratico != null ? 'minimo consigliato per questa auto (sotto ' + m.pratico + ' è inguidabile)' : m.verso + ' del range'));
+      const note = mv.movs.map(([pre, m]) => pre + testoLimite(m));
       html += '<div class="azione facoltativa"><div class="azione-main"><div class="azione-testo">'+escapeHtml(a.testo)+'</div>'
             + '<div class="azione-meta"><span class="tag">'+escapeHtml(a.parametro)+'</span></div>'
             + htmlElencoNote('azione-note', note) + '</div><div class="azione-perc"><span class="perc-limite">al limite</span></div></div>';

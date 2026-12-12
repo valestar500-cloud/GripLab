@@ -3463,8 +3463,8 @@
       "senso_marcia": "antiorario",
       "curve_sinistra": 11,
       "curve_destra": 12,
-      "aero_livello": 3,
-      "aero_livello_gt4": 1,
+      "aero_livello": 5,
+      "aero_livello_gt4": 3,
       "consigli_base": [
         {
           "parametro": "assetto",
@@ -4554,6 +4554,305 @@
     "descrizione": "Parametri la cui quantità si dà direttamente in unità reali, uguale per tutte le auto, al posto di lieve/media/decisa. Altezza posteriore: lieve = 2 mm, media = 4 mm, decisa = 6 mm. Brake bias: lieve = 0,5% (provvisorio), media = 1%, decisa = 2% (con 0,2%/0,3% a click la percentuale del range sarebbe troppo grande). Il rake si regola con l'altezza posteriore (rake = altezza posteriore - altezza anteriore): 1 mm è poco visibile e l'effetto cambia molto da auto ad auto (sulla 296 2 mm fanno molto più che sulla BMW), per questo si parte da 2 mm. Quale livello usare per layout e direzione lo decidono le regole di auto.layout_motore.<layout>.priorita_azioni con il campo direzione.",
     "ride_height_post": { "unita": "mm", "lieve": 2, "media": 4, "decisa": 6 },
     "brake_bias": { "unita": "%", "lieve": 0.5, "media": 1, "decisa": 2, "nota": "lieve 0,5% provvisorio: Vale non è sicuro che abbia senso" }
+  },
+  "valori_minimi_consigliati": {
+    "descrizione": "Con il setup impostato dall'utente: se il valore fisico di un parametro e' sotto il minimo consigliato e il consiglio e' di ridurlo, il consiglio non lo porta sotto il minimo; se l'utente e' gia' sotto (o al minimo) il consiglio passa nel gruppo 'Gia' al limite' con la nota della regola ({valore} = valore attuale). Valori fisici nell'unita' del parametro. escludi_auto: nome come nell'app. Regola di Vale (12/12/2026): il toe posteriore sotto +0,05 gradi e' un valore anomalo e il sottosterzo si gestisce con altri parametri, per tutte le auto tranne la Ford Mustang GT3 (la tiene attorno a -0,05). 'Per tutte' e' applicato anche alle GT4 con il toe posteriore compilato (da confermare con Vale).",
+    "regole": [
+      {
+        "id": "toe_post_minimo",
+        "parametro": "toe_post",
+        "direzione": "riduci",
+        "valore_min": 0.05,
+        "escludi_auto": ["Ford Mustang GT3"],
+        "nota": "Il tuo toe posteriore ({valore}) è sotto +0,05°: è un valore anomalo, meglio non ridurlo ancora. Per il sottosterzo lavora su altri parametri.",
+        "nota_al_minimo": "Il tuo toe posteriore ({valore}) è già al minimo consigliato (+0,05°): non ridurlo ancora. Per il sottosterzo lavora su altri parametri."
+      }
+    ]
+  },
+  "profilo_stile": {
+    "descrizione": "BOZZA, non ancora letta da script.js: raccoglie le decisioni sul profilo pilota (slider dello stile di guida a 5 posizioni + livello di professionismo) prese con Vale il 12/12/2026, per poterle correggere prima di collegarle al codice. Lo slider decide la DIREZIONE (sicuro = auto stabile, aggressivo = auto che ruota); il livello decide QUANTI parametri si vedono. Convenzioni dei versi: quelle di meta.convenzioni (camber: aumenta = piu' negativo; toe: aumenta = toe-in; brake bias: riduci = indietro).",
+    "stato": "bozza",
+    "livelli_professionismo": {
+      "nota": "4 livelli (scelta di Vale). I livelli filtrano SOLO i consigli di sottosterzo e sovrasterzo in curva; negli altri problemi (frenata, cordoli, cambio direzione, gomme) servono tutti i parametri e il filtro non vale. Ogni livello include i precedenti. Nomi dei livelli ancora da decidere (provvisori). Numero di consigli di curva distinti per livello (sottosterzo in ingresso / in uscita): 6 / 6, 9 / 7, 14 / 11, 18 / 14.",
+      "livelli": [
+        {
+          "livello": 1,
+          "nome_provvisorio": "Base",
+          "parametri": [
+            "ala_post",
+            "ride_height_post",
+            "ride_height_ant",
+            "arb_ant",
+            "arb_post",
+            "molle_ant",
+            "molle_post"
+          ]
+        },
+        {
+          "livello": 2,
+          "nome_provvisorio": "Intermedio",
+          "parametri": [
+            "brake_bias",
+            "abs",
+            "precarico_differenziale"
+          ]
+        },
+        {
+          "livello": 3,
+          "nome_provvisorio": "Esperto",
+          "parametri": [
+            "bump_lento_ant",
+            "bump_lento_post",
+            "rebound_lento_ant",
+            "rebound_lento_post",
+            "bump_stop_ant",
+            "bump_stop_post",
+            "bump_stop_range_ant",
+            "bump_stop_range_post"
+          ]
+        },
+        {
+          "livello": 4,
+          "nome_provvisorio": "Professionista",
+          "parametri": [
+            "toe_ant",
+            "toe_post",
+            "caster_ant",
+            "camber_ant",
+            "splitter_ant"
+          ]
+        }
+      ]
+    },
+    "direzioni": {
+      "nota": "Ricavate dalle azioni di sottosterzo e sovrasterzo del dataset: aggressivo = verso del rimedio al sottosterzo, sicuro = verso del rimedio al sovrasterzo. 'fasi' = fasi di curva in cui il parametro compare. Ala, rebound lento anteriore, precarico e bump stop (rate) sono a parte (vedi sotto).",
+      "coerenti": [
+        {
+          "parametro": "ride_height_post",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ],
+          "nota": "e' il rake (altezza posteriore - anteriore)"
+        },
+        {
+          "parametro": "arb_ant",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ]
+        },
+        {
+          "parametro": "arb_post",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ]
+        },
+        {
+          "parametro": "molle_ant",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ]
+        },
+        {
+          "parametro": "molle_post",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ]
+        },
+        {
+          "parametro": "toe_post",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ],
+          "nota": "vedi valori_minimi_consigliati: sotto +0,05 gradi e' anomalo"
+        },
+        {
+          "parametro": "caster_ant",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ]
+        },
+        {
+          "parametro": "bump_lento_ant",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso",
+            "apex"
+          ]
+        },
+        {
+          "parametro": "bump_lento_post",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "apex",
+            "uscita"
+          ]
+        },
+        {
+          "parametro": "rebound_lento_post",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso",
+            "apex"
+          ],
+          "nota": "coerente dal 12/12/2026: in sovrasterzo ingresso e apex era 'ammorbidisci', corretto in 'aumenta' da Vale"
+        },
+        {
+          "parametro": "bump_stop_range_ant",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "ingresso",
+            "apex"
+          ]
+        },
+        {
+          "parametro": "bump_stop_range_post",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "uscita"
+          ]
+        },
+        {
+          "parametro": "toe_ant",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso",
+            "apex"
+          ],
+          "nota": "in sovrasterzo compare solo in ingresso"
+        },
+        {
+          "parametro": "camber_ant",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "apex"
+          ]
+        },
+        {
+          "parametro": "brake_bias",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso"
+          ]
+        },
+        {
+          "parametro": "abs",
+          "aggressivo": "riduci",
+          "sicuro": "aumenta",
+          "fasi": [
+            "ingresso"
+          ]
+        },
+        {
+          "parametro": "splitter_ant",
+          "aggressivo": "aumenta",
+          "sicuro": "riduci",
+          "fasi": [
+            "ingresso",
+            "apex",
+            "uscita"
+          ],
+          "nota": "solo Mercedes-AMG GT3 EVO"
+        }
+      ],
+      "da_trattare_a_parte": [
+        {
+          "parametro": "ala_post",
+          "motivo": "regola asimmetrica (Vale): sicuro = piu' ala del livello della pista, fino al massimo; aggressivo = nessuna riduzione, resta al livello della pista (i professionisti tengono l'ala al massimo anche su piste 4/5 e alzano il rake). Se l'ala e' gia' al massimo, il margine di sicurezza si cerca in ARB, molle e rake."
+        },
+        {
+          "parametro": "rebound_lento_ant",
+          "motivo": "il verso cambia con la fase (sottosterzo: riduci in ingresso, aumenta in apex e uscita)"
+        },
+        {
+          "parametro": "precarico_differenziale",
+          "motivo": "in uscita sale sia nel sottosterzo sia nel sovrasterzo"
+        },
+        {
+          "parametro": "bump_stop_ant / bump_stop_post",
+          "motivo": "esistono solo nel sottosterzo: manca il verso opposto (durezza bumpstop in sovrasterzo, gia' tra le cose da fare)"
+        },
+        {
+          "parametro": "tc",
+          "motivo": "non compare tra le azioni di curva: serve un dato nuovo"
+        }
+      ]
+    },
+    "per_tipo_motore": {
+      "nota": "Fasce tipiche indicate da Vale per i tre tipi di motore. Ipotesi di lavoro (da confermare): la posizione dello slider sceglie il punto dentro la fascia (5 punti equidistanti, neutro al centro); sicuro = estremo basso per il rake, estremo alto per il bumpstop range posteriore.",
+      "rake_mm": {
+        "nota": "rake = altezza posteriore - anteriore, 1 mm = 1 click",
+        "anteriore": {
+          "min": 15,
+          "max": 25
+        },
+        "posteriore": {
+          "min": 10,
+          "max": 15,
+          "nota": "es. Porsche 992: medio"
+        },
+        "centrale": {
+          "min": 0,
+          "max": 10
+        }
+      },
+      "bump_stop_range_post_percentuale": {
+        "nota": "percentuale del range di click dell'auto",
+        "anteriore": {
+          "min": 20,
+          "max": 50
+        },
+        "centrale": {
+          "min": 50,
+          "max": 80
+        },
+        "posteriore": {
+          "min": 75,
+          "max": 90
+        }
+      },
+      "ala_scarica_e_bumpstop": {
+        "nota": "Con meno ala si tiene piu' alto il bumpstop range posteriore. PROPOSTA di Vale, da confermare come si applica (blocco della riduzione o solo nota): sulle piste con ala del 3/5 in giu' (aero_livello <= 3) il bumpstop range posteriore consigliato e' almeno il 50% del range, per qualsiasi auto (curve lunghe e larghe: la posizione del motore conta meno).",
+        "aero_livello_max": 3,
+        "minimo_percentuale": 50,
+        "stato": "da_confermare"
+      }
+    }
   },
   "regola_aero_pista": {
     "descrizione": "Nei problemi con una scala di priorità, le azioni sull'ala (parametri elencati) scendono di livello in base ad aero_livello della pista: un'azione che AGGIUNGE carico (direzione aumenta) scende sulle piste a basso carico, una che lo TOGLIE (direzione riduci) scende sulle piste ad alto carico. Un'azione già in priorità 4 resta lì. Lo splitter non è incluso (effetto minore sul carico totale).",
