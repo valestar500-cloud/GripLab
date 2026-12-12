@@ -655,7 +655,7 @@
   .tier-facolt.aperto .facolt-testa svg{ transform:rotate(180deg); }
   .facolt-corpo{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows calc(.4s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.3s * var(--slow)) ease; }
   .tier-facolt.aperto .facolt-corpo{ grid-template-rows:1fr; opacity:1; }
-  .facolt-corpo-in{ min-height:0; overflow:hidden; padding-top:6px; }
+  .facolt-corpo-in{ min-height:0; overflow:hidden; padding:6px 10px 0; margin:0 -10px; }   /* i 10px laterali lasciano posto al bordo giallo delle righe con avviso */
   .tier-note{ font-size:12.5px; color:var(--amber); font-weight:500; margin:-2px 0 10px; }
   .tier-note-pista{ font-size:12.5px; color:var(--understeer); font-weight:500; margin:-2px 0 10px; }
   .azione{
@@ -685,15 +685,7 @@
   .perc-old{ text-decoration:line-through; color:var(--muted); font-size:11px; margin-right:4px; }
   .perc-reale{ display:block; font-size:11px; font-weight:400; color:var(--muted); margin-top:2px; }
   .perc-limite{ color:var(--muted); font-size:12px; }
-  .setup-panel{ margin-top:18px; }
-  .setup-toggle{ display:block; width:100%; font:inherit; font-size:13.5px; color:var(--text); background:transparent; border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; cursor:pointer; text-align:left; }
-  .setup-toggle:hover{ background:color-mix(in srgb, var(--surface) 60%, transparent); }
-  .setup-toggle::after{ content:'▾'; float:right; color:var(--muted); transition:transform calc(.25s * var(--slow)); }
-  .setup-toggle[aria-expanded="true"]::after{ transform:rotate(180deg); }
   .setup-avviso{ margin:0; font-size:12.5px; color:var(--muted); padding:10px 14px; border:1px dashed var(--border); border-radius:var(--radius-sm); }
-  .setup-corpo{ display:none; margin-top:12px; }
-  .setup-corpo.aperto{ display:block; animation:setupApri calc(.35s * var(--slow)) ease both; }
-  @keyframes setupApri{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
   .perc-btn{ font:inherit; font-size:inherit; padding:2px 10px; border:1px solid var(--border); border-radius:999px; background:transparent; cursor:pointer; }
   .perc-btn:hover:not(:disabled){ background:color-mix(in srgb, var(--surface) 70%, transparent); border-color:var(--text); }
   .perc-btn:disabled{ opacity:.5; cursor:default; }
@@ -746,10 +738,8 @@
   .avviso-auto b{ color:var(--understeer); }
   .sconsigliata{ background:color-mix(in srgb, var(--oversteer) 8%, transparent); border-radius:var(--radius-sm); padding-left:8px; padding-right:8px; margin:0 -8px; }
   .azione-warn{ font-size:12px; color:var(--oversteer); margin-top:5px; font-weight:500; line-height:1.4; }
-  details.tyres{ margin-top:26px; border-top:1px solid var(--border); padding-top:16px; }
-  details.tyres summary{ cursor:pointer; font-weight:600; font-size:14px; }
   /* chiusura del riquadro: le schede escono in ordine inverso, più rapide dell'apertura */
-  details.tyres.closing .tyre-card{
+  .tyres.closing .tyre-card{
     animation:tyreOut calc(.3s * var(--slow)) ease-in both;
     animation-delay:calc(var(--i,0) * 40ms * var(--slow));
   }
@@ -757,7 +747,7 @@
     from{ opacity:1; transform:none; filter:blur(0); }
     to{ opacity:0; transform:translateY(-12px) scale(.95); filter:blur(5px); }
   }
-  @media (prefers-reduced-motion: reduce){ details.tyres.closing .tyre-card{ animation:none; } }
+  @media (prefers-reduced-motion: reduce){ .tyres.closing .tyre-card{ animation:none; } }
   /* calcolatore carburante: si apre in sovraimpressione (fondo sfocato) partendo dal bottone con la calcolatrice, accanto al caricamento del setup */
   #selectors{ position:relative; }
   .calc-btn{
@@ -936,7 +926,7 @@
   .fuel-card-titolo{ font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
   .fuel-card-valore{ font-family:var(--font-display); font-weight:700; font-size:42px; line-height:1.05; margin-top:4px; }
   .fuel-card-valore small{ font-family:var(--font-body); font-size:14px; font-weight:500; margin-left:4px; color:var(--muted); }
-  .tyre-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:14px; }
+  .tyre-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:0; }
   .tyre-card{
     background:color-mix(in srgb, var(--surface-2) 55%, transparent);
     -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
@@ -1020,7 +1010,7 @@
 .stile-pista{ position:relative; height:40px; margin:2px 0; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; outline:none; }
 .stile.premuto .stile-pista{ cursor:grabbing; }
 .stile-binario{ position:absolute; left:0; right:0; top:50%; height:8px; margin-top:-4px; border-radius:999px; background:color-mix(in srgb, var(--text) 16%, transparent); }
-.stile-pallino, .stile-alone{ position:absolute; top:50%; left:calc(var(--pw) / 2 + (100% - var(--pw)) * var(--v) / 4); pointer-events:none; }
+.stile-pallino, .stile-alone{ position:absolute; top:50%; left:calc(var(--pw) / 2 + (100% - var(--pw)) * var(--v) / var(--n, 4)); pointer-events:none; }
 /* bagliore dietro la pillola: luce del colore della posizione, appena più in basso (illumina il binario e dà profondità); l'intensità cresce con la distanza dal centro (--k) */
 .stile-alone{
   z-index:1; width:calc(var(--pw) + 26px); height:calc(var(--ph) + 22px); margin:calc((var(--ph) + 22px) / -2 + 3px) 0 0 calc((var(--pw) + 26px) / -2);
@@ -1041,3 +1031,110 @@
 .stile-lato-dx{ text-align:right; color:var(--prio1); }
 .stile-nome{ font-weight:600; font-size:14px; text-align:center; color:color-mix(in srgb, var(--stile-c) 72%, var(--text)); }
 .stile-desc{ margin:0; font-size:12.5px; color:var(--muted); text-align:center; min-height:2.6em; }
+.stile-livello .stile-lato-sx, .stile-livello .stile-lato-dx{ color:var(--muted); }   /* i lati del livello non hanno i colori di priorità dello stile */
+.livello-nota{ margin:14px 0 0; font-size:12.5px; line-height:1.5; color:var(--muted); }
+
+/* ---------- avviso in sovraimpressione (pillola di vetro in alto, con «Va bene») ----------
+   Compare quando l'utente conferma valori del setup anomali (mostraAvvisiSetup: toe posteriore sotto +0,05, bumpstop range posteriore sotto il 50% su piste a poca ala). */
+.avviso-setup-wrap{ position:fixed; left:0; right:0; top:calc(14px + env(safe-area-inset-top, 0px)); z-index:70; display:flex; justify-content:center; padding:0 14px; pointer-events:none; }
+.avviso-setup{
+  pointer-events:auto; display:flex; align-items:center; gap:14px; max-width:600px; padding:12px 12px 12px 18px; border-radius:30px;
+  background:linear-gradient(150deg, color-mix(in srgb, var(--prio3) 22%, color-mix(in srgb, var(--surface) 80%, transparent)), color-mix(in srgb, var(--prio3) 9%, color-mix(in srgb, var(--surface) 64%, transparent)));
+  border:1px solid color-mix(in srgb, var(--prio3) 58%, transparent); color:var(--text);
+  -webkit-backdrop-filter:blur(26px) saturate(1.4); backdrop-filter:blur(26px) saturate(1.4);
+  box-shadow:0 14px 40px rgba(0,0,0,.32), 0 0 28px color-mix(in srgb, var(--prio3) 34%, transparent);
+}
+.avviso-ico{ flex:none; display:flex; color:var(--prio3); }
+.avviso-testi{ flex:1; min-width:0; }
+.avviso-testi p{ margin:0; font-size:13.5px; line-height:1.45; }
+.avviso-testi p + p{ margin-top:8px; }
+.avviso-ok{
+  flex:none; border:none; border-radius:999px; padding:10px 20px; cursor:pointer; font-family:var(--font-body); font-weight:600; font-size:13.5px;
+  background:var(--prio3); color:#1c1600; transition:transform calc(.12s * var(--slow)) ease;
+}
+.avviso-ok:active{ transform:scale(.96); }
+@media (max-width:600px){ .avviso-setup{ display:grid; grid-template-columns:auto 1fr; align-items:start; gap:12px; padding:16px 16px 14px; border-radius:26px; } .avviso-ico{ padding-top:1px; } .avviso-ok{ grid-column:1 / -1; justify-self:end; } }
+
+/* ---------- output a blocchi (come i passi a sinistra): info, una carta per priorità, pillola «n avvisi», setup e pressioni dietro scritte piccole ---------- */
+#results{ position:relative; display:flex; flex-direction:column; gap:14px; }
+.results-stage{ position:relative; }   /* la luce di «Mostra i consigli» si ferma attorno a questo, non alle scritte sotto */
+#results-content > * + *{ margin-top:14px; }
+#results-content > .blocco{ margin-bottom:0; }
+.blocco.tier{ margin-bottom:0; }
+.blocco-info > :last-child{ margin-bottom:0; }
+.results-empty.blocco{ padding:40px 20px; }
+/* scritte piccole che aprono un blocco (stesso stile di «Oppure scegli con i bottoni») */
+.link-sez{ display:block; align-self:flex-start; margin:0 0 0 14px; font:inherit; font-size:12px; font-weight:500; color:var(--muted); background:transparent; border:0; padding:2px 4px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-align:left; }
+.link-sez:hover{ color:var(--text); }
+.sez-corpo{ display:grid; grid-template-rows:0fr; opacity:0; margin-top:0;
+  transition:grid-template-rows calc(.32s * var(--slow)) ease, opacity calc(.2s * var(--slow)) ease, margin-top calc(.32s * var(--slow)) ease; }
+.sez-corpo.aperto{ grid-template-rows:1fr; opacity:1; margin-top:10px;
+  transition:grid-template-rows calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.35s * var(--slow)) ease, margin-top calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+.sez-clip{ min-height:0; overflow:hidden; border-radius:var(--radius-scheda); padding-bottom:30px; margin-bottom:-30px; }   /* il margine lascia vedere l'ombra del blocco sotto */
+.sez-corpo:not(.aperto) .sez-clip{ visibility:hidden; transition:visibility 0s calc(.32s * var(--slow)); }
+.setup-corpo .tier{ margin-bottom:0; }
+.setup-corpo .tier-title{ margin-bottom:2px; }
+@media (prefers-reduced-motion: reduce){ .sez-corpo, .sez-corpo.aperto{ transition:none; } }
+
+/* messaggi con il loro colore: ambra (nota), azzurro (per questa auto), verde (tecnica di guida). Il bagliore è fisso; all'apparire dei consigli si accende una volta */
+.principio, .tecnica-guida{ --gl:var(--amber); box-shadow:0 0 0 1px color-mix(in srgb, var(--gl) 24%, transparent), 0 0 22px color-mix(in srgb, var(--gl) 26%, transparent); }
+.principio{ background:color-mix(in srgb, var(--gl) 8%, color-mix(in srgb, var(--surface-2) 55%, transparent)); }
+.avviso-auto{ --gl:var(--understeer); }
+.tecnica-guida{ --gl:var(--ok); }
+.glow-entra{ animation:glowEntra calc(1.3s * var(--slow)) ease-out both; animation-delay:calc(var(--gd, 0ms) * var(--slow)); }
+@keyframes glowEntra{
+  0%{ box-shadow:0 0 0 1px transparent, 0 0 0 0 transparent; }
+  45%{ box-shadow:0 0 0 1px color-mix(in srgb, var(--gl) 60%, transparent), 0 0 36px 3px color-mix(in srgb, var(--gl) 52%, transparent); }
+  100%{ box-shadow:0 0 0 1px color-mix(in srgb, var(--gl) 24%, transparent), 0 0 22px color-mix(in srgb, var(--gl) 26%, transparent); }
+}
+@media (prefers-reduced-motion: reduce){ .glow-entra{ animation:none; } }
+
+/* ===== TRASPARENZA DEL GIALLO DEGLI AVVISI: si regola con queste tre variabili (percentuale più alta = più giallo, meno trasparente) ===== */
+:root{
+  --pill-giallo:70%;         /* pillola «n avvisi»: quanto giallo c'è nello sfondo (valore messo da Vale) */
+  --pill-vetro:25%;          /* pillola: quanto lascia passare lo sfondo della pagina (valore messo da Vale) */
+  --pill-giallo-attiva:75%;  /* la stessa pillola quando è premuta (un po' più gialla) */
+  --riga-giallo:20%;         /* righe evidenziate dalla pillola: giallo leggero dentro (meno della pillola) */
+}
+/* pillola gialla «n avvisi»: vetro giallino poco trasparente, bordo sottile e glow giallo esterno (box-shadow); il resto del vetro (quanto lascia passare lo sfondo)
+   è --pill-vetro. Le righe evidenziate hanno bordo-glow esterno e un giallo leggero dentro (--riga-giallo). */
+.avvisi-pill{
+  --gc:var(--prio3);
+  display:flex; align-items:center; gap:8px; width:fit-content; font:inherit; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer;
+  padding:8px 16px 8px 12px; border-radius:999px;
+  background:color-mix(in srgb, var(--gc) var(--pill-giallo), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent));
+  border:1px solid color-mix(in srgb, var(--gc) 1%, transparent);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  --ombra:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);   /* ombra portata sotto + filo di luce sul bordo alto: la pillola sembra staccata dal piano */
+  box-shadow:var(--ombra);   /* niente glow da ferma: solo l'ombra che la stacca dal piano; il glow compare solo nei 3 battiti iniziali (avvisiLampi) */
+  transition:box-shadow calc(.35s * var(--slow)) ease, background calc(.35s * var(--slow)) ease, transform calc(.2s * var(--slow)) ease;
+}
+.blocco.tier{ position:relative; }
+.avvisi-pill.fluttuante{ position:absolute; top:15px; right:18px; z-index:3; transform:translateY(-2px); }   /* alzata di 2px sul piano del blocco */
+.avvisi-pill.fluttuante:hover{ transform:translateY(-3px); }
+.avvisi-pill.fluttuante:active{ transform:translateY(-1px) scale(.97); }
+.avvisi-pill svg{ flex:none; color:var(--gc); }
+.avvisi-pill:active{ transform:scale(.97); }
+.avvisi-pill.attiva{ background:color-mix(in srgb, var(--gc) var(--pill-giallo-attiva), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent)); }
+.avvisi-pill:focus-visible{ outline:2px solid color-mix(in srgb, var(--text) 55%, transparent); outline-offset:3px; }
+.avvisi-pill.lampeggia{ animation:avvisiLampi calc(.4s * var(--slow)) ease-in-out 3; }
+@keyframes avvisiLampi{
+  0%, 100%{ box-shadow:0 0 0 0 transparent, var(--ombra); }
+  50%{ box-shadow:0 0 23px 6px color-mix(in srgb, var(--gc) 90%, transparent), var(--ombra); }   /* glow dei battiti: 20% più piccolo di prima (29px/7px) */
+}
+@media (prefers-reduced-motion: reduce){ .avvisi-pill.lampeggia{ animation:none; } }
+
+/* pillola premuta: le righe con una scritta gialla hanno un giallo dentro, senza glow, (una dopo l'altra), le altre diventano grigie e poco visibili */
+.azione{ position:relative; isolation:isolate; transition:opacity calc(.4s * var(--slow)) ease, filter calc(.4s * var(--slow)) ease, transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+.azione::after{
+  content:''; position:absolute; z-index:-1; inset:2px -8px; border-radius:var(--radius-sm); pointer-events:none; opacity:0; transform:scale(.985);
+  background:color-mix(in srgb, var(--prio3) var(--riga-giallo), transparent);   /* giallo dentro, dietro il testo (--riga-giallo in cima alla sezione) */
+  box-shadow:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);   /* niente glow: solo ombra portata sotto e filo di luce in alto, come la pillola (la riga sembra sospesa) */
+  transition:opacity calc(.3s * var(--slow)) ease, transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1);
+}
+.avvisi-attivi .azione.ha-avviso::after{ opacity:1; transform:none; transition-delay:calc(var(--j, 0) * 70ms * var(--slow)); }
+.avvisi-attivi .azione.ha-avviso{ opacity:1; transform:translateY(-2px); transition-delay:0s, 0s, calc(var(--j, 0) * 70ms * var(--slow)); }   /* si alza di 2px come la pillola */
+.avvisi-attivi .azione:not(.ha-avviso){ opacity:.22; filter:grayscale(1); }
+.blocco-info{ transition:opacity calc(.4s * var(--slow)) ease, filter calc(.4s * var(--slow)) ease; }
+.avvisi-attivi .blocco-info{ opacity:.3; filter:grayscale(1); }
+@media (prefers-reduced-motion: reduce){ .azione, .azione::after, .blocco-info{ transition:none; } }

@@ -113,6 +113,19 @@
     </div>
 
     <div class="step blocco">
+      <div class="step-label"><span class="txt">Che livello di pilota sei?</span></div>
+      <div class="stile stile-livello" id="livello-slider" style="--n:3">
+        <div class="stile-pista" id="livello-pista" role="slider" tabindex="0" aria-label="Che livello di pilota sei?" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3" aria-valuetext="Professionista">
+          <span class="stile-binario" aria-hidden="true"></span>
+          <span class="stile-alone" aria-hidden="true"></span>
+          <span class="stile-pallino" aria-hidden="true"></span>
+        </div>
+        <div class="stile-estremi"><span class="stile-lato stile-lato-sx">Principiante</span><b class="stile-nome" aria-live="polite">Professionista</b><span class="stile-lato stile-lato-dx">Professionista</span></div>
+        <p class="stile-desc"></p>
+      </div>
+    </div>
+
+    <div class="step blocco">
       <div class="step-label"><span class="txt">Come preferisci guidare?</span></div>
       <div class="stile" id="stile-slider">
         <div class="stile-pista" id="stile-pista" role="slider" tabindex="0" aria-label="Come preferisci guidare?" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2" aria-valuetext="Neutro">
@@ -128,16 +141,17 @@
     <button class="cta" id="show-btn">Mostra i consigli</button>
   </section>
 
-  <section class="panel" id="results">
-    <div class="results-empty" id="results-empty">Scegli almeno il problema da risolvere, poi premi "Mostra i consigli".</div>
-    <div id="results-content" style="display:none;"></div>
+  <section id="results">
+    <div class="results-stage" id="results-stage">
+      <div class="results-empty blocco" id="results-empty">Scegli almeno il problema da risolvere, poi premi "Mostra i consigli".</div>
+      <div id="results-content" style="display:none;"></div>
+    </div>
     <div id="setup-panel" class="setup-panel" style="display:none;"></div>
 
-    <details class="tyres">
-      <summary>Pressioni e temperature gomme di riferimento</summary>
-      <div class="tyre-grid" id="tyre-grid"></div>
-    </details>
-
+    <div class="tyres" id="tyres">
+      <button type="button" class="link-sez" id="tyres-apri" aria-expanded="false" aria-controls="tyres-corpo">Pressioni e temperature gomme di riferimento</button>
+      <div class="sez-corpo" id="tyres-corpo"><div class="sez-clip"><div class="blocco"><div class="tyre-grid" id="tyre-grid"></div></div></div></div>
+    </div>
   </section>
 </main>
 

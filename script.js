@@ -41,6 +41,15 @@ const PREFERENZE = [
   { id:'grintoso',   label:'Grintoso',   verso:1,  colore:'var(--prio2)',  desc:'Auto che ruota volentieri, con un po\' di margine.' },
   { id:'aggressivo', label:'Aggressivo', verso:2,  colore:'var(--prio1)',  desc:'Auto molto reattiva che ruota subito, anche a costo di meno stabilità.' }
 ];
+// Livello di pilota: slider a 4 posizioni sopra lo stile di guida. Decide QUANTI parametri compaiono nei consigli di sotto e sovrasterzo in curva
+// (gruppi in `profilo_stile.livelli_professionismo` del JSON: ogni livello include i precedenti); negli altri problemi si vedono sempre tutti.
+// Colori: quelli della chat (azzurro, indaco, viola, magenta), niente rosso/arancio/giallo. Nomi da confermare con Vale.
+const LIVELLI_PILOTA = [
+  { id:'principiante',   label:'Principiante',   colore:'#3dd6f5', desc:'Solo i parametri principali: ala, altezze, barre antirollio e molle.' },
+  { id:'dilettante',     label:'Dilettante',     colore:'#7b82f5', desc:'In più freni (ripartizione, ABS) e precarico del differenziale.' },
+  { id:'esperto',        label:'Esperto',        colore:'#a063f3', desc:'In più ammortizzatori e bumpstop.' },
+  { id:'professionista', label:'Professionista', colore:'#cc66de', desc:'Tutti i parametri, anche toe, caster, camber e splitter.' }
+];
 const VELOCITA_CURVA = [
   // `sub` = seconda riga del bottone (la fascia di velocità), senza parentesi
   { id:'bassa', label:'Lenta', sub:'<110 km/h' },
@@ -56,7 +65,7 @@ const CATEGORIE = [
 ];
 const LIVELLI = ['lieve','media','decisa'];
 
-let state = { problema:null, gruppo:'', fase:null, velocita_curva:'', curva:'', sottocaso:null, pista:'', auto:'', preferenza:'neutro', categoria:'GT3',
+let state = { problema:null, gruppo:'', fase:null, velocita_curva:'', curva:'', sottocaso:null, pista:'', auto:'', preferenza:'neutro', livello:'professionista', categoria:'GT3',
   setups:{},
   carburante:{ durata:{ h:'', m:'' }, giri:{ n:'' }, giro:{ m:'', s:'', d:'' }, consumo:'' },
   gomme:{ ant_sx:'', ant_dx:'', post_sx:'', post_dx:'' },
@@ -70,6 +79,7 @@ let limiteAperto = false;        // il gruppo "Già al limite" sta chiuso finch�
 let facoltativiAperto = false;   // il gruppo "Facoltativi" (priorità 4) sta chiuso finché l'utente non lo apre; si richiude al cambio di selezione
 let pannelloSetupAperto = false;
 let reportAperto = false;        // il report delle modifiche sta chiuso finché l'utente non lo apre
+let avvisiEvidenziati = false;   // pillola «n avvisi» premuta: le righe con una scritta gialla restano in luce, le altre si spengono (si azzera al cambio di selezione)
 
 function loadState(){
   try{
@@ -419,104 +429,135 @@ function renderWheelGrid(){
   grid.appendChild(carIcon);
   renderWheelGlows();
 }
-// Slider dello stile di guida (5 posizioni fisse, ma il binario è liscio). Il pallino è un elemento nostro (non il cursore nativo) mosso da una molla:
-// segue il dito in modo morbido e al rilascio si assesta sulla posizione più vicina con un piccolo rimbalzo; il colore passa da una posizione all'altra
-// in modo continuo (`--v` = posizione 0-4 con decimali, `--ca`/`--cb`/`--t` = colori delle due posizioni vicine e quanto mescolarli).
-// Dietro la pillola c'è un bagliore di luce del colore della posizione, fisso: più forte più ci si allontana dal centro (`--k`, solo CSS).
-// Un'animazione del bagliore al rilascio (e prima il «fumo» di particelle) è stata provata e scartata da Vale: «brutta».
+// Slider a pillola con posizioni fisse ma binario liscio (usato per lo stile di guida, 5 posizioni, e per il livello di pilota, 4). Il pallino è un elemento
+// nostro (non il cursore nativo) mosso da una molla: segue il dito in modo morbido e al rilascio si assesta sulla posizione più vicina con un piccolo
+// rimbalzo; il colore passa da una posizione all'altra in modo continuo (`--v` = posizione con decimali, `--ca`/`--cb`/`--t` = colori delle due posizioni
+// vicine e quanto mescolarli, `--n` = numero di intervalli, `--k` = intensità del bagliore).
+// Dietro la pillola c'è un bagliore di luce del colore della posizione, fisso: niente animazione (fumo e «gonfiarsi» del bagliore sono stati provati e
+// scartati da Vale: «brutta»).
+// cfg: { boxId, pistaId, opzioni:[{label, colore, desc}], indice:()=>posizione attuale, intensita:v=>0-1, scelta:i=>applica la scelta }
 const STILE_W = 42, STILE_H = 26, STILE_R = STILE_W / 2;   // pallino a pillola (come il cursore degli slider del setup, ma più piatto); il binario lascia mezza pillola ai lati
-const stile = { v:2, vel:0, target:2, drag:false, raf:0, ultimo:0, idx:2, iAB:-1 };
 const stileRidotto = ()=> window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function disegnaStile(){
-  const box = document.getElementById('stile-slider'); if(!box) return;
-  const v = Math.min(4, Math.max(0, stile.v)), i = Math.min(3, Math.floor(v));
-  if(i !== stile.iAB){
-    stile.iAB = i;
-    box.style.setProperty('--ca', PREFERENZE[i].colore);
-    box.style.setProperty('--cb', PREFERENZE[i+1].colore);
+function creaSliderPillola(cfg){
+  const op = cfg.opzioni, N = op.length - 1;
+  const S = { v:0, vel:0, target:0, drag:false, raf:0, ultimo:0, idx:-1, iAB:-1 };
+  const getBox = ()=> document.getElementById(cfg.boxId);
+  function disegna(){
+    const box = getBox(); if(!box) return;
+    const v = Math.min(N, Math.max(0, S.v)), i = Math.min(N - 1, Math.floor(v));
+    if(i !== S.iAB){
+      S.iAB = i;
+      box.style.setProperty('--ca', op[i].colore);
+      box.style.setProperty('--cb', op[i + 1].colore);
+    }
+    box.style.setProperty('--t', ((v - i) * 100).toFixed(1) + '%');
+    box.style.setProperty('--v', v.toFixed(4));
+    box.style.setProperty('--k', cfg.intensita(v).toFixed(3));
   }
-  box.style.setProperty('--t', ((v - i) * 100).toFixed(1) + '%');
-  box.style.setProperty('--v', v.toFixed(4));
-  box.style.setProperty('--k', Math.min(1, Math.abs(v - 2) / 2).toFixed(3));
-}
-function passoStile(t){
-  const dt = Math.min(.032, ((t - stile.ultimo) / 1000) || .016); stile.ultimo = t;
-  // trascinando la molla è rigida (il pallino segue il dito con un po' di ritardo); al rilascio è più morbida e rimbalza appena
-  const k = stile.drag ? 420 : 200, c = stile.drag ? 40 : 19;
-  const a = -k * (stile.v - stile.target) - c * stile.vel;
-  stile.vel += a * dt; stile.v += stile.vel * dt;
-  if(Math.abs(stile.v - stile.target) < .002 && Math.abs(stile.vel) < .02){ stile.v = stile.target; stile.vel = 0; stile.raf = 0; disegnaStile(); return; }
-  disegnaStile();
-  stile.raf = requestAnimationFrame(passoStile);
-}
-function muoviStile(target, subito){
-  stile.target = target;
-  if(subito || stileRidotto()){ stile.v = target; stile.vel = 0; disegnaStile(); return; }
-  if(!stile.raf){ stile.ultimo = performance.now(); stile.raf = requestAnimationFrame(passoStile); }
-}
-// nome e frase sotto il binario: cambiano con una piccola dissolvenza
-function testoStile(i, animato){
-  const box = document.getElementById('stile-slider'); if(!box) return;
-  const p = PREFERENZE[i], nome = box.querySelector('.stile-nome'), desc = box.querySelector('.stile-desc');
-  box.querySelector('.stile-lato-sx').classList.toggle('nascosto', i === 0);   // agli estremi il nome è già al centro: la scritta del lato non si ripete
-  box.querySelector('.stile-lato-dx').classList.toggle('nascosto', i === 4);
-  const sl = document.getElementById('stile-pista');
-  sl.setAttribute('aria-valuenow', i); sl.setAttribute('aria-valuetext', p.label);
-  if(stile.idx === i && nome.textContent === p.label) return;
-  stile.idx = i;
-  nome.textContent = p.label; desc.textContent = p.desc;
-  if(animato && !stileRidotto() && nome.animate){
-    nome.animate([{ opacity:0, transform:'translateY(4px)' }, { opacity:1, transform:'none' }], { duration:260 * SLOW, easing:'ease-out' });
-    desc.animate([{ opacity:0 }, { opacity:1 }], { duration:320 * SLOW, easing:'ease-out' });
+  function passo(t){
+    const dt = Math.min(.032, ((t - S.ultimo) / 1000) || .016); S.ultimo = t;
+    // trascinando la molla è rigida (il pallino segue il dito con un po' di ritardo); al rilascio è più morbida e rimbalza appena
+    const k = S.drag ? 420 : 200, c = S.drag ? 40 : 19;
+    const a = -k * (S.v - S.target) - c * S.vel;
+    S.vel += a * dt; S.v += S.vel * dt;
+    if(Math.abs(S.v - S.target) < .002 && Math.abs(S.vel) < .02){ S.v = S.target; S.vel = 0; S.raf = 0; disegna(); return; }
+    disegna();
+    S.raf = requestAnimationFrame(passo);
   }
-}
-function sceltaStile(i){
-  if(PREFERENZE[i].id === state.preferenza) return;
-  state.preferenza = PREFERENZE[i].id; saveState();
-  render();
-}
-function renderPreferenzaChoices(){
-  const box = document.getElementById('stile-slider'); if(!box) return;
-  let i = PREFERENZE.findIndex(p=>p.id===state.preferenza); if(i < 0) i = 2;
-  const pista = document.getElementById('stile-pista');
-  if(!box.dataset.pronto){
-    box.dataset.pronto = '1';
-    const valoreDa = (e)=>{
-      const r = pista.getBoundingClientRect(), R = STILE_R;
-      return Math.min(4, Math.max(0, (e.clientX - r.left - R) / Math.max(1, r.width - 2 * R) * 4));
-    };
-    pista.addEventListener('pointerdown', e=>{
-      if(e.button > 0) return;
-      stile.drag = true; box.classList.add('premuto');
-      try{ pista.setPointerCapture(e.pointerId); }catch(_){}
-      muoviStile(valoreDa(e)); testoStile(Math.round(stile.target), true);
-      e.preventDefault();   // niente focus programmatico: farebbe comparire il segno di focus anche con il mouse o il dito
-    });
-    pista.addEventListener('pointermove', e=>{
-      if(!stile.drag) return;
-      muoviStile(valoreDa(e)); testoStile(Math.round(stile.target), true);
-    });
-    const fine = ()=>{
-      if(!stile.drag) return;
-      stile.drag = false; box.classList.remove('premuto');
-      const k = Math.round(stile.target);
-      muoviStile(k); testoStile(k, true); sceltaStile(k);
-    };
-    pista.addEventListener('pointerup', fine);
-    pista.addEventListener('pointercancel', fine);
-    pista.addEventListener('keydown', e=>{
-      const k = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 }[e.key];
-      let n = stile.idx;
-      if(k) n += k; else if(e.key === 'Home') n = 0; else if(e.key === 'End') n = 4; else return;
-      e.preventDefault();
-      n = Math.min(4, Math.max(0, n));
-      muoviStile(n); testoStile(n, true); sceltaStile(n);
-    });
-    muoviStile(i, true); stile.idx = -1; testoStile(i, false);   // primo disegno: nessuna animazione
-    return;
+  function muovi(target, subito){
+    S.target = target;
+    if(subito || stileRidotto()){ S.v = target; S.vel = 0; disegna(); return; }
+    if(!S.raf){ S.ultimo = performance.now(); S.raf = requestAnimationFrame(passo); }
   }
-  if(!stile.drag && stile.idx !== i){ muoviStile(i); testoStile(i, true); }
+  // nome e frase sotto il binario: cambiano con una piccola dissolvenza
+  function testo(i, animato){
+    const box = getBox(); if(!box) return;
+    const p = op[i], nome = box.querySelector('.stile-nome'), desc = box.querySelector('.stile-desc');
+    box.querySelector('.stile-lato-sx').classList.toggle('nascosto', i === 0);   // agli estremi il nome è già al centro: la scritta del lato non si ripete
+    box.querySelector('.stile-lato-dx').classList.toggle('nascosto', i === N);
+    const sl = document.getElementById(cfg.pistaId);
+    sl.setAttribute('aria-valuenow', i); sl.setAttribute('aria-valuetext', p.label);
+    if(S.idx === i && nome.textContent === p.label) return;
+    S.idx = i;
+    nome.textContent = p.label; desc.textContent = p.desc;
+    if(animato && !stileRidotto() && nome.animate){
+      nome.animate([{ opacity:0, transform:'translateY(4px)' }, { opacity:1, transform:'none' }], { duration:260 * SLOW, easing:'ease-out' });
+      desc.animate([{ opacity:0 }, { opacity:1 }], { duration:320 * SLOW, easing:'ease-out' });
+    }
+  }
+  function render(){
+    const box = getBox(); if(!box) return;
+    const i = cfg.indice();
+    const pista = document.getElementById(cfg.pistaId);
+    if(!box.dataset.pronto){
+      box.dataset.pronto = '1';
+      const valoreDa = (e)=>{
+        const r = pista.getBoundingClientRect(), R = STILE_R;
+        return Math.min(N, Math.max(0, (e.clientX - r.left - R) / Math.max(1, r.width - 2 * R) * N));
+      };
+      pista.addEventListener('pointerdown', e=>{
+        if(e.button > 0) return;
+        S.drag = true; box.classList.add('premuto');
+        try{ pista.setPointerCapture(e.pointerId); }catch(_){}
+        muovi(valoreDa(e)); testo(Math.round(S.target), true);
+        e.preventDefault();   // niente focus programmatico: farebbe comparire il segno di focus anche con il mouse o il dito
+      });
+      pista.addEventListener('pointermove', e=>{
+        if(!S.drag) return;
+        muovi(valoreDa(e)); testo(Math.round(S.target), true);
+      });
+      const fine = ()=>{
+        if(!S.drag) return;
+        S.drag = false; box.classList.remove('premuto');
+        const k = Math.round(S.target);
+        muovi(k); testo(k, true); cfg.scelta(k);
+      };
+      pista.addEventListener('pointerup', fine);
+      pista.addEventListener('pointercancel', fine);
+      pista.addEventListener('keydown', e=>{
+        const k = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 }[e.key];
+        let n = S.idx;
+        if(k) n += k; else if(e.key === 'Home') n = 0; else if(e.key === 'End') n = N; else return;
+        e.preventDefault();
+        n = Math.min(N, Math.max(0, n));
+        muovi(n); testo(n, true); cfg.scelta(n);
+      });
+      muovi(i, true); S.idx = -1; testo(i, false);   // primo disegno: nessuna animazione
+      return;
+    }
+    if(!S.drag && S.idx !== i){ muovi(i); testo(i, true); }
+  }
+  return { render };
 }
+const sliderStile = creaSliderPillola({
+  boxId:'stile-slider', pistaId:'stile-pista', opzioni:PREFERENZE,
+  indice:()=>{ const i = PREFERENZE.findIndex(p=>p.id===state.preferenza); return i < 0 ? 2 : i; },
+  intensita:v=> Math.min(1, Math.abs(v - 2) / 2),   // tenue sul neutro, piena agli estremi
+  scelta:i=>{ if(PREFERENZE[i].id === state.preferenza) return; state.preferenza = PREFERENZE[i].id; saveState(); render(); }
+});
+const sliderLivello = creaSliderPillola({
+  boxId:'livello-slider', pistaId:'livello-pista', opzioni:LIVELLI_PILOTA,
+  indice:()=>{ const i = LIVELLI_PILOTA.findIndex(p=>p.id===state.livello); return i < 0 ? LIVELLI_PILOTA.length - 1 : i; },
+  intensita:v=> .3 + .7 * Math.min(1, v / (LIVELLI_PILOTA.length - 1)),   // cresce con il livello
+  scelta:i=>{ if(LIVELLI_PILOTA[i].id === state.livello) return; state.livello = LIVELLI_PILOTA[i].id; saveState(); render(); }
+});
+function renderPreferenzaChoices(){ sliderStile.render(); sliderLivello.render(); }
+// Livello di pilota minimo (1-4) a cui compare un parametro, dai gruppi del JSON; i parametri senza suffisso d'asse (molle, ride_height, bump_stop…) valgono
+// come il più basso tra anteriore e posteriore. Non elencati: ammortizzatori veloci = 3, TC = 2, altri = 4. Le voci di sola tecnica (__tecnica_…) sono sempre visibili.
+function livelloMinimoParametro(par){
+  if(String(par).startsWith('__')) return 1;
+  const gruppi = DATA.profilo_stile && DATA.profilo_stile.livelli_professionismo && DATA.profilo_stile.livelli_professionismo.livelli;
+  if(!gruppi) return 1;
+  const trova = nome => { const g = gruppi.find(g => g.parametri.includes(nome)); return g ? g.livello : null; };
+  let l = trova(par);
+  if(l == null && !/_(ant|post)$/.test(par)) l = [trova(par + '_ant'), trova(par + '_post')].filter(x => x != null).sort()[0] || null;
+  if(l != null) return l;
+  if(/^(bump|rebound)_veloce/.test(par)) return 3;
+  if(/^tc/.test(par)) return 2;
+  return 4;
+}
+// posizione (0-3) del livello di pilota scelto
+function indiceLivelloPilota(){ const i = LIVELLI_PILOTA.findIndex(p=>p.id===state.livello); return i < 0 ? LIVELLI_PILOTA.length - 1 : i; }
 // Ordine alfabetico italiano per le tendine (gli accenti non contano, i numeri si confrontano come numeri: "718" prima di "911")
 const COLLATORE = new Intl.Collator('it', { numeric:true, sensitivity:'base' });
 function ordinaPerNome(lista, chiave){
@@ -1565,17 +1606,41 @@ function testoValore(p, idx){
 }
 // valore calcolato in modo approssimato: passi irregolari (caster) o arrotondati (molle)
 function valoreApprossimato(p){ return !!p.passo_variabile || p.unita === 'N/m'; }
-// Valori minimi consigliati (dati: valori_minimi_consigliati): sotto un certo valore fisico il parametro è anomalo e il consiglio di ridurlo non lo supera
-// (oggi: toe posteriore sotto +0,05° per tutte le auto tranne la Ford Mustang GT3). Ritorna l'indice minimo e la regola, o null.
+// Valori minimi consigliati (dati: valori_minimi_consigliati): sotto un certo valore il parametro è anomalo. Ogni regola ha il minimo come valore fisico
+// (`valore_min`, es. toe posteriore +0,05°) o come posizione nel range (`posizione_min`, es. 0,5 = metà range) e può valere solo per certe auto/categorie/piste
+// (`escludi_auto`, `escludi_categorie`, `aero_livello_max`). `blocca_riduzione` (default sì): il consiglio di ridurre il parametro non lo porta sotto il minimo
+// (se l'utente è già sotto, il consiglio resta fermo e compare la nota); `avviso_alla_conferma`: all'atto di confermare i valori compare la pillola con l'avviso.
+function regolaMinimoApplicabile(r, auto){
+  if(r.escludi_auto && r.escludi_auto.includes(auto.auto_app)) return false;
+  if(r.escludi_categorie && r.escludi_categorie.includes(state.categoria)) return false;
+  if(r.aero_livello_max != null){
+    const pista = state.pista ? DATA.piste.find(x => x.nome === state.pista) : null;
+    if(!pista || !pista.aero_livello || pista.aero_livello > r.aero_livello_max) return false;
+  }
+  return true;
+}
+// indice minimo di click della regola per quel parametro (null se non calcolabile)
+function indiceMinimoRegola(r, p){
+  if(p.indice_max == null || p.indice_min == null) return null;
+  let idx = null;
+  if(r.valore_min != null){
+    if(p.valore_a_indice_min == null || p.valore_a_indice_max == null) return null;
+    const passoReale = (p.valore_a_indice_max - p.valore_a_indice_min) / (p.indice_max - p.indice_min);
+    if(!passoReale) return null;
+    idx = p.indice_min + Math.ceil((r.valore_min - p.valore_a_indice_min) / passoReale - 1e-9);
+  } else if(r.posizione_min != null){
+    idx = p.indice_min + Math.ceil(r.posizione_min * (p.indice_max - p.indice_min) - 1e-9);
+  }
+  return idx === null ? null : Math.min(p.indice_max, Math.max(p.indice_min, idx));
+}
+// regola che ferma il consiglio di ridurre `par` (solo con blocca_riduzione), con il suo indice minimo; o null
 function minimoRegola(par, p){
   const cfg = DATA.valori_minimi_consigliati, auto = getValoriAuto();
-  if(!cfg || !auto || p.valore_a_indice_min == null || p.valore_a_indice_max == null) return null;
-  const r = cfg.regole.find(x => x.parametro === par && (!x.escludi_auto || !x.escludi_auto.includes(auto.auto_app)));
+  if(!cfg || !auto) return null;
+  const r = cfg.regole.find(x => x.parametro === par && x.blocca_riduzione !== false && regolaMinimoApplicabile(x, auto));
   if(!r) return null;
-  const passoReale = (p.valore_a_indice_max - p.valore_a_indice_min) / (p.indice_max - p.indice_min);
-  if(!passoReale) return null;
-  const idx = p.indice_min + Math.ceil((r.valore_min - p.valore_a_indice_min) / passoReale - 1e-9);
-  return { idx: Math.min(p.indice_max, Math.max(p.indice_min, idx)), regola: r };
+  const idx = indiceMinimoRegola(r, p);
+  return idx === null ? null : { idx, regola:r };
 }
 // testo di «già al limite» (o di valore anomalo, se il limite viene da una regola dei valori minimi)
 function testoLimite(m){
@@ -1785,10 +1850,11 @@ function renderPannelloSetup(azioni){
   box.dataset.sig = sig;
   box.innerHTML = '';
   const auto = getValoriAuto();
-  const toggle = el('button', 'setup-toggle', testoToggleSetup());
+  const toggle = el('button', 'setup-toggle link-sez', testoToggleSetup());
   toggle.type = 'button';
   toggle.setAttribute('aria-expanded', pannelloSetupAperto ? 'true' : 'false');
-  const corpo = el('div', 'setup-corpo' + (pannelloSetupAperto ? ' aperto' : ''));
+  const corpo = el('div', 'sez-corpo setup-corpo' + (pannelloSetupAperto ? ' aperto' : ''));
+  const clip = el('div', 'sez-clip'), blocco = el('div', 'blocco');
   toggle.addEventListener('click', ()=>{
     pannelloSetupAperto = !pannelloSetupAperto;
     corpo.classList.toggle('aperto', pannelloSetupAperto);
@@ -1830,6 +1896,7 @@ function renderPannelloSetup(azioni){
     renderResults();
     animaNuoveRighe(content, prima);
     segnaModificheSetup(false);
+    mostraAvvisiSetup();   // se un valore confermato è anomalo (es. toe posteriore sotto +0,05°) compare la pillola con «Va bene»
     // porta in vista l'inizio dei consigli (il pannello degli slider sta sotto la lista, su telefono sarebbe fuori schermo)
     const risultati = document.getElementById('results');
     if(risultati) risultati.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
@@ -1852,7 +1919,7 @@ function renderPannelloSetup(azioni){
   const notaScarico = el('p', 'setup-scarica-nota', 'Il file si crea nel tuo browser, non viene inviato da nessuna parte. Salvalo nella stessa cartella del file originale (Documenti\\Assetto Corsa Competizione\\Setups\\…) e in gioco ricarica la lista dei setup.');
   notaScarico.id = 'setup-scarica-nota'; notaScarico.hidden = true;
   inner.appendChild(notaScarico);
-  corpo.appendChild(inner);
+  blocco.appendChild(inner); clip.appendChild(blocco); corpo.appendChild(clip);
   box.appendChild(toggle);
   box.appendChild(corpo);
   aggiornaScarico();
@@ -2062,7 +2129,7 @@ function testoReport(righe){
 function htmlReport(){
   const righe = righeReport();
   if(!righe.length) return '';
-  let h = '<div class="tier tier-facolt tier-report' + (reportAperto ? ' aperto' : '') + '"><button type="button" class="facolt-testa" aria-expanded="' + (reportAperto ? 'true' : 'false') + '">'
+  let h = '<div class="blocco tier tier-facolt tier-report' + (reportAperto ? ' aperto' : '') + '"><button type="button" class="facolt-testa" aria-expanded="' + (reportAperto ? 'true' : 'false') + '">'
         + '<b>Report delle modifiche</b><span class="facolt-n">' + righe.length + '</span><svg viewBox="0 0 12 8" width="11" height="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>'
         + '<div class="facolt-corpo"><div class="facolt-corpo-in"><p class="tier-desc">I valori che hai cambiato con i bottoni dei consigli, per questa auto e questa pista. Si salva nel browser.</p><ul class="report-lista">';
   righe.forEach(r => {
@@ -2106,6 +2173,99 @@ function applicaConsiglio(btn){
   anim.onfinish = fine;
   setTimeout(fine, 420 * SLOW + 100);   // rete di sicurezza se l'evento di fine animazione non arriva (scheda in secondo piano)
 }
+// ---- Avvisi alla conferma dei valori (pillola in sovraimpressione) ----
+// Regole di valori_minimi_consigliati con `avviso_alla_conferma`: se un valore impostato dall'utente è sotto il minimo compare una pillola di vetro in alto
+// con il messaggio e il bottone «Va bene»; il bottone la chiude e ricorda che quel valore è stato letto (state.avvisiLetti): per lo stesso valore non ricompare,
+// per uno diverso sì. Il resto è problema dell'utente (decide lui se cambiarlo).
+function avvisiSetupDaMostrare(){
+  const cfg = DATA.valori_minimi_consigliati, auto = getValoriAuto();
+  if(!cfg || !auto) return [];
+  const out = [];
+  cfg.regole.forEach(r=>{
+    if(!r.avviso_alla_conferma || !regolaMinimoApplicabile(r, auto)) return;
+    const p = auto.parametri[r.parametro];
+    if(!p || !p.compilato || p.non_disponibile || p.incongruenza) return;
+    const cur = setupAttuale(r.parametro), minimo = indiceMinimoRegola(r, p);
+    if(cur === null || minimo === null || cur >= minimo) return;
+    const chiave = chiaveSetup() + '|' + r.id;
+    if(state.avvisiLetti && state.avvisiLetti[chiave] === cur) return;
+    out.push({ chiave, cur, testo: r.nota.replace('{valore}', testoValore(p, cur)).replace('{obiettivo}', testoValore(p, minimo)) });
+  });
+  return out;
+}
+function chiudiAvvisoSetup(wrap, avvisi){
+  if(!wrap || wrap.dataset.chiuso) return;
+  wrap.dataset.chiuso = '1';
+  if(!state.avvisiLetti) state.avvisiLetti = {};
+  avvisi.forEach(a => { state.avvisiLetti[a.chiave] = a.cur; });
+  saveState();
+  const pill = wrap.querySelector('.avviso-setup');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || !pill.animate){ wrap.remove(); return; }
+  const anim = pill.animate([
+    { transform:'translateY(0) scale(1)', opacity:1 },
+    { transform:'translateY(-18px) scale(.96)', opacity:0 }
+  ], { duration:300 * SLOW, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
+  anim.onfinish = ()=> wrap.remove();
+  setTimeout(()=> wrap.remove(), 300 * SLOW + 400);
+}
+const SVG_AVVISO = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.2 22 20.5H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="currentColor"/></svg>';
+function mostraAvvisiSetup(){
+  const avvisi = avvisiSetupDaMostrare();
+  const vecchio = document.getElementById('avviso-setup-wrap');
+  if(vecchio) vecchio.remove();
+  if(!avvisi.length) return;
+  const wrap = el('div', 'avviso-setup-wrap'); wrap.id = 'avviso-setup-wrap';
+  const pill = el('div', 'avviso-setup'); pill.setAttribute('role', 'alert');
+  const testi = el('div', 'avviso-testi');
+  avvisi.forEach(a => testi.appendChild(el('p', '', a.testo)));
+  const ok = el('button', 'avviso-ok', 'Va bene'); ok.type = 'button';
+  ok.addEventListener('click', ()=> chiudiAvvisoSetup(wrap, avvisi));
+  const ico = el('span', 'avviso-ico'); ico.innerHTML = SVG_AVVISO;
+  pill.appendChild(ico); pill.appendChild(testi); pill.appendChild(ok); wrap.appendChild(pill);
+  document.body.appendChild(wrap);
+  // entra dall'alto con la curva di apertura delle finestre (stile iOS), senza animazione con «riduci animazioni»
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && pill.animate){
+    pill.animate([
+      { transform:'translateY(-28px) scale(.92)', opacity:0 },
+      { transform:'translateY(0) scale(1)', opacity:1 }
+    ], { duration:560 * SLOW, easing:'cubic-bezier(.32,.72,0,1)' });
+  }
+}
+// Pillola gialla «n avvisi» sopra i consigli: conta le righe con una scritta gialla (note di pista, limiti, valori anomali). Un clic le mette in luce
+// con un bordo giallo luminoso e spegne le altre; un secondo clic riporta tutto come prima. Le tendine chiuse che contengono righe con avviso si aprono
+// finché la modalità è accesa. Con «riduci animazioni» le transizioni sono già azzerate dal CSS.
+function preparaAvvisi(content){
+  const righe = Array.from(content.querySelectorAll('.azione')).filter(a => a.querySelector('.azione-note'));
+  const primo = content.querySelector('.tier');
+  if(!righe.length || !primo){ avvisiEvidenziati = false; return; }
+  righe.forEach((a, j)=>{ a.classList.add('ha-avviso'); a.style.setProperty('--j', j); });
+  const n = righe.length;
+  const pill = el('button', 'avvisi-pill'); pill.type = 'button'; pill.id = 'avvisi-pill';
+  pill.innerHTML = SVG_AVVISO + '<span>' + n + (n === 1 ? ' avviso' : ' avvisi') + '</span>';
+  pill.title = 'Mette in luce i consigli con una scritta gialla';
+  pill.addEventListener('click', ()=> evidenziaAvvisi(!avvisiEvidenziati));
+  // sta in alto a destra nel blocco della priorità 1, sospesa sopra il piano (se non c'è, prima del primo blocco di consigli)
+  const sede = content.querySelector('.tier:not(.tier-wet):not(.tier-facolt)');
+  if(sede){ pill.classList.add('fluttuante'); sede.appendChild(pill); }
+  else content.insertBefore(pill, primo);
+  evidenziaAvvisi(avvisiEvidenziati);
+}
+function evidenziaAvvisi(on){
+  avvisiEvidenziati = on;
+  const content = document.getElementById('results-content'), pill = document.getElementById('avvisi-pill');
+  if(!content || !pill) return;
+  content.classList.toggle('avvisi-attivi', on);
+  pill.classList.toggle('attiva', on);
+  pill.setAttribute('aria-pressed', on ? 'true' : 'false');
+  content.querySelectorAll('.tier-facolt').forEach(t=>{
+    const testa = t.querySelector('.facolt-testa');
+    if(on){
+      if(!t.classList.contains('aperto') && t.querySelector('.ha-avviso')){ t.classList.add('aperto'); t.dataset.apertaDaAvvisi = '1'; if(testa) testa.setAttribute('aria-expanded', 'true'); }
+    } else if(t.dataset.apertaDaAvvisi){
+      t.classList.remove('aperto'); delete t.dataset.apertaDaAvvisi; if(testa) testa.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
 function initConsigliSetup(){
   const content = document.getElementById('results-content');
   if(!content) return;
@@ -2133,6 +2293,7 @@ function initConsigliSetup(){
     if(ft){
       const tier = ft.closest('.tier-facolt');
       const aperto = !tier.classList.contains('aperto');
+      delete tier.dataset.apertaDaAvvisi;
       if(tier.classList.contains('tier-report')) reportAperto = aperto;
       else if(tier.classList.contains('tier-limite')) limiteAperto = aperto; else facoltativiAperto = aperto;
       tier.classList.toggle('aperto', aperto);
@@ -2222,6 +2383,7 @@ function renderResults(){
   const { azioni: azioniTutte, sintomo, prioritaParametri: prioritaFase, redirect, tecnicaGuida, spiegazione } = getBaseAzioni();
   // azioni che per questa auto e questa pista non si consigliano mai (dati: azioni_nascoste_pista), con la nota che spiega perché
   const notePerAuto = [];
+  const nascostiLivello = [];
   const autoNascoste = (()=>{
     const ai = getAutoInfo(state.auto), pi = state.pista ? DATA.piste.find(p=>p.nome===state.pista) : null;
     const e = ai && ai.nome ? DATA.auto.note_specifiche.find(x=>x.auto===ai.nome) : null;
@@ -2230,13 +2392,16 @@ function renderResults(){
   const azioni = azioniTutte.filter(a=>{
     const r = autoNascoste.find(x => x.parametro === a.parametro && (!x.direzione || x.direzione === a.direzione));
     if(r && !notePerAuto.includes(r.nota)) notePerAuto.push(r.nota);
-    return !r;
+    if(r) return false;
+    // livello di pilota: nei consigli di sotto e sovrasterzo in curva i parametri di dettaglio compaiono solo dal livello giusto
+    if((sintomo === 'sottosterzo' || sintomo === 'sovrasterzo') && livelloMinimoParametro(a.parametro) > indiceLivelloPilota() + 1){ nascostiLivello.push(a); return false; }
+    return true;
   });
   if(redirect){
     empty.style.display='none'; content.style.display='block';
     let html = '<div class="principio">' + escapeHtml(redirect.testo) + '</div>';
     html += '<button type="button" class="cta redirect-btn" id="redirect-btn">' + escapeHtml(redirect.pulsante) + '</button>';
-    content.innerHTML = html;
+    content.innerHTML = '<div class="blocco">' + html + '</div>';
     document.getElementById('redirect-btn').addEventListener('click', ()=>{
       state.problema = redirect.problema; state.fase = redirect.fase; state.sottocaso = null;
       saveState();
@@ -2330,8 +2495,8 @@ function renderResults(){
   }
 
   const tiers = {1:[],2:[],3:[],4:[]};
-  const sigContesto = [state.problema, state.fase, state.velocita_curva, state.sottocaso, state.pista, state.auto, state.preferenza].join('|');
-  if(sigContesto !== seguitiSig){ seguiti.clear(); seguitiSig = sigContesto; facoltativiAperto = false; limiteAperto = false; }
+  const sigContesto = [state.problema, state.fase, state.velocita_curva, state.sottocaso, state.pista, state.auto, state.preferenza, state.livello].join('|');
+  if(sigContesto !== seguitiSig){ seguiti.clear(); seguitiSig = sigContesto; facoltativiAperto = false; limiteAperto = false; avvisiEvidenziati = false; }
   computed.forEach(a=>{ if(!seguiti.has(chiaveAzione(a))) tiers[modoPriorita ? a.livello : a.priorita].push(a); });
   const tuttiSeguiti = seguiti.size > 0 && !tiers[1].length && !tiers[2].length && !tiers[3].length && !tiers[4].length;
 
@@ -2356,6 +2521,7 @@ function renderResults(){
   if(state.pista) chips.push('<span class="chip">'+escapeHtml(state.pista)+'</span>');
   const autoInfo = getAutoInfo(state.auto);
   if(autoInfo) chips.push('<span class="chip">'+escapeHtml(autoInfo.nome || ('Motore ' + autoInfo.layout))+'</span>');
+  if(nascostiLivello.length) chips.push('<span class="chip">Livello: ' + escapeHtml((LIVELLI_PILOTA[indiceLivelloPilota()] || {label:''}).label.toLowerCase()) + '</span>');
   if(state.preferenza && state.preferenza!=='neutro') chips.push('<span class="chip">Preferenza: '+escapeHtml((PREFERENZE.find(p=>p.id===state.preferenza) || {label:state.preferenza}).label.toLowerCase())+'</span>');
   if(sintomo==='sottosterzo' || sintomo==='sovrasterzo'){
     chips.push('<span class="chip sym-'+sintomo+'">'+sintomo+'</span>');
@@ -2408,11 +2574,18 @@ function renderResults(){
   if(spiegazione){
     html += '<div class="principio">' + escapeHtml(spiegazione) + '</div>';
   }
+  if(nascostiLivello.length){
+    const nomi = [...new Set(nascostiLivello.map(a => a.parametro))].length;
+    html += '<p class="livello-nota">Con il livello ' + escapeHtml(LIVELLI_PILOTA[indiceLivelloPilota()].label.toLowerCase()) + ' non vedi ' + nascostiLivello.length + (nascostiLivello.length === 1 ? ' consiglio' : ' consigli')
+         + ' di dettaglio (' + nomi + (nomi === 1 ? ' parametro' : ' parametri') + '). Alza il livello di pilota per vederli.</p>';
+  }
+  // contesto, ala consigliata, avvisi per auto e tecnica di guida: un blocco a sé sopra i consigli (come i blocchi dei passi a sinistra)
+  if(html) html = '<div class="blocco blocco-info">' + html + '</div>';
 
   // Bagnato: prima dei consigli per il sintomo, le regolazioni che valgono con qualsiasi problema quando piove
   const wet = state.gommeTipo === 'wet' && DATA.condizioni && DATA.condizioni.wet;
   if(wet && wet.azioni && wet.azioni.length){
-    html += '<div class="tier tier-wet"><h3 class="tier-title">' + escapeHtml(wet.titolo_azioni || 'Per il bagnato') + '</h3>';
+    html += '<div class="blocco tier tier-wet"><h3 class="tier-title">' + escapeHtml(wet.titolo_azioni || 'Per il bagnato') + '</h3>';
     if(wet.descrizione_azioni) html += '<p class="tier-desc">' + escapeHtml(wet.descrizione_azioni) + '</p>';
     const nonDisp = getParametriNonDisponibili();
     wet.azioni.filter(w => !nonDisp.has(w.parametro)).forEach(w=>{
@@ -2466,13 +2639,13 @@ function renderResults(){
     const inTendina = modoPriorita && t === 4;
     const apertoTendina = facoltativiAperto || t === primoTier;
     if(inTendina){
-      html += '<div class="tier tier-facolt'+(apertoTendina?' aperto':'')+'"><button type="button" class="facolt-testa" aria-expanded="'+(apertoTendina?'true':'false')+'">'
+      html += '<div class="blocco tier tier-facolt'+(apertoTendina?' aperto':'')+'"><button type="button" class="facolt-testa" aria-expanded="'+(apertoTendina?'true':'false')+'">'
             + '<b>Facoltativi/situazionali</b><span class="facolt-n">'+group.length+'</span><svg viewBox="0 0 12 8" width="11" height="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>'
             + '<div class="facolt-corpo"><div class="facolt-corpo-in">';
     } else if(modoPriorita){
-      html += '<div class="tier"><h3 class="tier-title">Priorità '+t+'</h3>';
+      html += '<div class="blocco tier"><h3 class="tier-title">Priorità '+t+'</h3>';
     } else {
-      html += '<div class="tier"><h3 class="tier-title">'+TIER_INFO[t].title+'</h3><p class="tier-desc">'+escapeHtml(TIER_INFO[t].desc)+'</p>';
+      html += '<div class="blocco tier"><h3 class="tier-title">'+TIER_INFO[t].title+'</h3><p class="tier-desc">'+escapeHtml(TIER_INFO[t].desc)+'</p>';
     }
     if(t === primoTier && state.velocita_curva === 'alta'){
       html += '<div class="tier-note">curva veloce: leva aerodinamica prioritaria qui</div>';
@@ -2571,7 +2744,7 @@ function renderResults(){
   });
 
   if(bloccate.length){
-    html += '<div class="tier tier-facolt tier-limite'+(limiteAperto?' aperto':'')+'"><button type="button" class="facolt-testa" aria-expanded="'+(limiteAperto?'true':'false')+'">'
+    html += '<div class="blocco tier tier-facolt tier-limite'+(limiteAperto?' aperto':'')+'"><button type="button" class="facolt-testa" aria-expanded="'+(limiteAperto?'true':'false')+'">'
           + '<b>Già al limite</b><span class="facolt-n">'+bloccate.length+'</span><svg viewBox="0 0 12 8" width="11" height="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></button>'
           + '<div class="facolt-corpo"><div class="facolt-corpo-in"><p class="tier-desc">Consigli che qui non servono: il tuo valore è già al limite nella direzione consigliata.</p>';
     bloccate.forEach(({ a, mv })=>{
@@ -2584,12 +2757,13 @@ function renderResults(){
   }
 
   if(seguiti.size){
-    html += '<div class="ripresenta"><span>' + (tuttiSeguiti ? 'Hai applicato tutti i consigli di questa lista.' : 'Hai applicato ' + seguiti.size + (seguiti.size === 1 ? ' consiglio.' : ' consigli.')) + '</span>'
+    html += '<div class="blocco ripresenta"><span>' + (tuttiSeguiti ? 'Hai applicato tutti i consigli di questa lista.' : 'Hai applicato ' + seguiti.size + (seguiti.size === 1 ? ' consiglio.' : ' consigli.')) + '</span>'
           + '<button type="button" class="ripresenta-btn">Il problema si ripresenta</button></div>';
   }
 
   html += htmlReport();
   content.innerHTML = html;
+  preparaAvvisi(content);
   renderPannelloSetup(computed);
 }
 
@@ -2615,7 +2789,7 @@ function renderResultsGomme(empty, content){
     html += '</div>';
   });
 
-  content.innerHTML = html;
+  content.innerHTML = '<div class="blocco">' + html + '</div>';
 }
 
 function diagnosiZonaGomma(o, m, i){
@@ -2766,7 +2940,7 @@ function renderResultsGommeAvanzate(empty, content){
     html += '<div class="gomma-risultato"><div class="gomma-risultato-titolo">Brake duct (per asse)</div>' + ductHtml.join('') + '</div>';
   }
 
-  content.innerHTML = html;
+  content.innerHTML = '<div class="blocco">' + html + '</div>';
 }
 
 function escapeHtml(s){
@@ -2962,7 +3136,7 @@ let resultsGlow = null, resultsGlowOpen = false;
 function ctaRectInResults(origine){
   const el0 = document.getElementById(origine === 'chat' ? 'blocco-problema' : 'show-btn');   // dalla chat: il riquadro luminoso intero
   const b = el0.getBoundingClientRect();
-  const panel = document.getElementById('results');
+  const panel = document.getElementById('results-stage');
   const r = panel.getBoundingClientRect();
   const out = { left:b.left - r.left - panel.clientLeft, top:b.top - r.top - panel.clientTop, width:b.width, height:b.height };
   out.raggio = getComputedStyle(el0.querySelector('.testo-box') || el0).borderTopLeftRadius;   // la luce parte con la forma di chi la manda (bottone a pillola, blocco della chat)
@@ -2980,13 +3154,24 @@ function revealResults(){
   const empty = document.getElementById('results-empty');
   const targets = [];
   if(empty.style.display !== 'none') targets.push(empty);
-  Array.from(content.children).forEach(c=>{
-    if(c.classList.contains('tier')) targets.push(...c.children); else targets.push(c);
-  });
+  Array.from(content.children).forEach(c=> targets.push(c));   // un elemento per blocco: i blocchi entrano uno dopo l'altro
   targets.forEach((t, i)=>{ t.style.setProperty('--i', Math.min(i, 14)); t.classList.add('rv'); });
   // durata totale della cascata: ritardo dell'ultimo elemento (max 14 passi) + durata della sua animazione
   const total = (320 + Math.min(Math.max(targets.length - 1, 0), 14) * 65 + 800) * SLOW;
+  // i messaggi (Per questa auto, Tecnica di guida, avvisi) si accendono con il loro colore appena il loro blocco è entrato
+  const carte = Array.from(content.querySelectorAll('.principio, .tecnica-guida'));
+  carte.forEach(c=>{
+    const b = c.closest('#results-content > *'), k = Math.min(Math.max(targets.indexOf(b), 0), 14);
+    c.style.setProperty('--gd', (320 + k * 65 + 420) + 'ms'); c.classList.add('glow-entra');
+  });
   setTimeout(()=> targets.forEach(t=>{ t.classList.remove('rv'); t.style.removeProperty('--i'); }), total);
+  setTimeout(()=> carte.forEach(c=>{ c.classList.remove('glow-entra'); c.style.removeProperty('--gd'); }), total + 1400 * SLOW);
+  // la pillola degli avvisi fa tre lampeggi di luce appena i consigli sono comparsi
+  const pill = document.getElementById('avvisi-pill');
+  if(pill) setTimeout(()=>{
+    pill.classList.add('lampeggia');
+    setTimeout(()=> pill.classList.remove('lampeggia'), 3 * 800 * SLOW + 200);
+  }, total - 300 * SLOW);
   return total;
 }
 function syncResultsGlow(origine){
@@ -3731,24 +3916,25 @@ function init(){
   initNote();
   initVetroLiquido();
   render();
-  const tyres = document.querySelector('details.tyres');
-  if(tyres){
-    tyres.addEventListener('toggle', ()=>{
-      if(tyres.open) cascadeIn(Array.from(tyres.querySelectorAll('.tyre-card')));
-    });
-    // alla chiusura <details> nasconde tutto di colpo: si intercetta il click per far uscire prima le schede
-    const summary = tyres.querySelector('summary');
+  // Pressioni e temperature: scritta piccola che apre sotto un blocco di vetro con le schede (cascata all'apertura; alla chiusura escono prima le schede)
+  const tyres = document.getElementById('tyres'), tyresBtn = document.getElementById('tyres-apri'), tyresCorpo = document.getElementById('tyres-corpo');
+  if(tyres && tyresBtn && tyresCorpo){
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    summary.addEventListener('click', e=>{
-      if(!tyres.open || (reduce && reduce.matches)) return;
-      e.preventDefault();
+    const imposta = apri => { tyresCorpo.classList.toggle('aperto', apri); tyresBtn.setAttribute('aria-expanded', apri ? 'true' : 'false'); };
+    tyresBtn.addEventListener('click', ()=>{
       if(tyres._closing) return;
-      tyres._closing = true;
       const cards = Array.from(tyres.querySelectorAll('.tyre-card'));
+      if(!tyresCorpo.classList.contains('aperto')){
+        imposta(true);
+        if(!(reduce && reduce.matches)) cascadeIn(cards);
+        return;
+      }
+      if(reduce && reduce.matches){ imposta(false); return; }
+      tyres._closing = true;
       cards.forEach((c, i)=> c.style.setProperty('--i', cards.length - 1 - i));
       tyres.classList.add('closing');
       setTimeout(()=>{
-        tyres.open = false;
+        imposta(false);
         tyres.classList.remove('closing');
         cards.forEach(c=> c.style.removeProperty('--i'));
         tyres._closing = false;
@@ -3757,7 +3943,7 @@ function init(){
   }
   resultsGlow = el('div','results-glow');
   resultsGlow.setAttribute('aria-hidden','true');
-  document.getElementById('results').appendChild(resultsGlow);
+  document.getElementById('results-stage').appendChild(resultsGlow);
   const fileIn = document.getElementById('setup-file');
   document.getElementById('setup-file-btn').addEventListener('click', ()=> fileIn.click());
   fileIn.addEventListener('change', ()=>{ if(fileIn.files[0]) caricaSetupDaFile(fileIn.files[0]); fileIn.value = ''; });

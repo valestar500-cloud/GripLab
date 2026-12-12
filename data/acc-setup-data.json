@@ -4556,7 +4556,7 @@
     "brake_bias": { "unita": "%", "lieve": 0.5, "media": 1, "decisa": 2, "nota": "lieve 0,5% provvisorio: Vale non è sicuro che abbia senso" }
   },
   "valori_minimi_consigliati": {
-    "descrizione": "Con il setup impostato dall'utente: se il valore fisico di un parametro e' sotto il minimo consigliato e il consiglio e' di ridurlo, il consiglio non lo porta sotto il minimo; se l'utente e' gia' sotto (o al minimo) il consiglio passa nel gruppo 'Gia' al limite' con la nota della regola ({valore} = valore attuale). Valori fisici nell'unita' del parametro. escludi_auto: nome come nell'app. Regola di Vale (12/12/2026): il toe posteriore sotto +0,05 gradi e' un valore anomalo e il sottosterzo si gestisce con altri parametri, per tutte le auto tranne la Ford Mustang GT3 (la tiene attorno a -0,05). 'Per tutte' e' applicato anche alle GT4 con il toe posteriore compilato (da confermare con Vale).",
+    "descrizione": "Campi di una regola: valore_min (valore fisico) oppure posizione_min (frazione del range), escludi_auto, escludi_categorie, aero_livello_max (solo piste con ala <= N su 5), blocca_riduzione (default si: il consiglio di ridurre non scende sotto il minimo), avviso_alla_conferma (pillola con Va bene quando l'utente conferma i valori; {valore} = valore attuale, {obiettivo} = minimo). Il bumpstop range posteriore almeno al 50% su piste con ala <= 3/5 e' solo un avviso (decisione di Vale 12/12/2026, esclusa la categoria GT4: da confermare). Con il setup impostato dall'utente: se il valore fisico di un parametro e' sotto il minimo consigliato e il consiglio e' di ridurlo, il consiglio non lo porta sotto il minimo; se l'utente e' gia' sotto (o al minimo) il consiglio passa nel gruppo 'Gia' al limite' con la nota della regola ({valore} = valore attuale). Valori fisici nell'unita' del parametro. escludi_auto: nome come nell'app. Regola di Vale (12/12/2026): il toe posteriore sotto +0,05 gradi e' un valore anomalo e il sottosterzo si gestisce con altri parametri, per tutte le auto tranne la Ford Mustang GT3 (la tiene attorno a -0,05). 'Per tutte' e' applicato anche alle GT4 con il toe posteriore compilato (da confermare con Vale).",
     "regole": [
       {
         "id": "toe_post_minimo",
@@ -4564,20 +4564,31 @@
         "direzione": "riduci",
         "valore_min": 0.05,
         "escludi_auto": ["Ford Mustang GT3"],
+        "avviso_alla_conferma": true,
         "nota": "Il tuo toe posteriore ({valore}) è sotto +0,05°: è un valore anomalo, meglio non ridurlo ancora. Per il sottosterzo lavora su altri parametri.",
         "nota_al_minimo": "Il tuo toe posteriore ({valore}) è già al minimo consigliato (+0,05°): non ridurlo ancora. Per il sottosterzo lavora su altri parametri."
+      },
+      {
+        "id": "bumpstop_range_post_ala_scarica",
+        "parametro": "bump_stop_range_post",
+        "posizione_min": 0.5,
+        "aero_livello_max": 3,
+        "escludi_categorie": ["GT4"],
+        "blocca_riduzione": false,
+        "avviso_alla_conferma": true,
+        "nota": "Su questa pista l'ala posteriore va dal 3/5 in giù: il tuo bumpstop range posteriore ({valore}) è sotto il 50% del range. Per la stabilità è consigliato tenerlo almeno a {obiettivo}, per qualsiasi auto: le curve sono lunghe e larghe e la posizione del motore conta meno."
       }
     ]
   },
   "profilo_stile": {
-    "descrizione": "BOZZA, non ancora letta da script.js: raccoglie le decisioni sul profilo pilota (slider dello stile di guida a 5 posizioni + livello di professionismo) prese con Vale il 12/12/2026, per poterle correggere prima di collegarle al codice. Lo slider decide la DIREZIONE (sicuro = auto stabile, aggressivo = auto che ruota); il livello decide QUANTI parametri si vedono. Convenzioni dei versi: quelle di meta.convenzioni (camber: aumenta = piu' negativo; toe: aumenta = toe-in; brake bias: riduci = indietro).",
-    "stato": "bozza",
+    "descrizione": "Collegato a script.js SOLO per `livelli_professionismo` (gruppi di parametri per livello, letti da livelloMinimoParametro; l'indice 1-4 del livello corrisponde alla posizione dello slider del livello di pilota); `direzioni` e `per_tipo_motore` restano una BOZZA non ancora letta dal codice. Raccoglie le decisioni sul profilo pilota (slider dello stile di guida a 5 posizioni + livello di professionismo) prese con Vale il 12/12/2026, per poterle correggere prima di collegarle al codice. Lo slider decide la DIREZIONE (sicuro = auto stabile, aggressivo = auto che ruota); il livello decide QUANTI parametri si vedono. Convenzioni dei versi: quelle di meta.convenzioni (camber: aumenta = piu' negativo; toe: aumenta = toe-in; brake bias: riduci = indietro).",
+    "stato": "parziale",
     "livelli_professionismo": {
-      "nota": "4 livelli (scelta di Vale). I livelli filtrano SOLO i consigli di sottosterzo e sovrasterzo in curva; negli altri problemi (frenata, cordoli, cambio direzione, gomme) servono tutti i parametri e il filtro non vale. Ogni livello include i precedenti. Nomi dei livelli ancora da decidere (provvisori). Numero di consigli di curva distinti per livello (sottosterzo in ingresso / in uscita): 6 / 6, 9 / 7, 14 / 11, 18 / 14.",
+      "nota": "4 livelli (scelta di Vale). I livelli filtrano SOLO i consigli di sottosterzo e sovrasterzo in curva; negli altri problemi (frenata, cordoli, cambio direzione, gomme) servono tutti i parametri e il filtro non vale. Ogni livello include i precedenti. Nomi (ispirati a FIFA, da confermare): Principiante, Dilettante, Esperto, Professionista. Un parametro non elencato (es. bump_veloce, rebound_veloce) conta come livello 3, tc come livello 2, gli altri come livello 4. Numero di consigli di curva distinti per livello (sottosterzo in ingresso / in uscita): 6 / 6, 9 / 7, 14 / 11, 18 / 14.",
       "livelli": [
         {
           "livello": 1,
-          "nome_provvisorio": "Base",
+          "nome": "Principiante",
           "parametri": [
             "ala_post",
             "ride_height_post",
@@ -4590,7 +4601,7 @@
         },
         {
           "livello": 2,
-          "nome_provvisorio": "Intermedio",
+          "nome": "Dilettante",
           "parametri": [
             "brake_bias",
             "abs",
@@ -4599,7 +4610,7 @@
         },
         {
           "livello": 3,
-          "nome_provvisorio": "Esperto",
+          "nome": "Esperto",
           "parametri": [
             "bump_lento_ant",
             "bump_lento_post",
@@ -4613,7 +4624,7 @@
         },
         {
           "livello": 4,
-          "nome_provvisorio": "Professionista",
+          "nome": "Professionista",
           "parametri": [
             "toe_ant",
             "toe_post",
