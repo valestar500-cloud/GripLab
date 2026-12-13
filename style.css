@@ -6,7 +6,8 @@
     --bg:#EEF0F2; --text:#14171C; --surface:#FFFFFF; --surface-2:#F5F6F8; --border:#D7DBE0;
     --accent:#2B3340; --accent-text:#FFFFFF; --ok:#1E6F5C; --amber:#B5721A; --understeer:#2A6F97; --oversteer:#B14B32; --muted:#5B6570;
      /* #1E6F5C */
-    --radius:20px; --radius-sm:13px;
+    --radius:20px; --radius-sm:13px; --radius-btn:18px;   /* raggio dei bottoni delle scelte (e del loro bagliore); le pillole GT2/GT3/GT4 hanno il loro */
+    --g1:30%; --g2:26%; --g3:18%; --g4:13%; --vetro:rgba(255,255,255,.5); --vetro-bordo:rgba(255,255,255,.65);   /* intensità dello sfondo sfumato viola (più forte nel tema scuro) */
     --radius-scheda:30px;   /* raggio delle schede principali (i due pannelli con i bottoni e la finestra del calcolatore); gli altri riquadri usano --radius e --radius-sm */
     --slow:1.25; /* moltiplicatore dei tempi di tutte le animazioni */
     --font-display:'Big Shoulders Display','Arial Narrow',sans-serif;
@@ -20,11 +21,13 @@
     :root:not([data-theme="light"]){
       --bg:#14171C; --text:#E8EAED; --surface:#1C2129; --surface-2:#20262E; --border:#2A3038;
       --accent:#DDE3EA; --accent-text:#0E1116; --ok:#35B58C; --amber:#E8A33D; --understeer:#6FB6E0; --oversteer:#E38560; --muted:#9AA3AD;
+      --g1:52%; --g2:44%; --g3:28%; --g4:18%; --vetro:rgba(255,255,255,.07); --vetro-bordo:rgba(255,255,255,.16);
     }
   }
   :root[data-theme="dark"]{
     --bg:#14171C; --text:#E8EAED; --surface:#1C2129; --surface-2:#20262E; --border:#2A3038;
     --accent:#DDE3EA; --accent-text:#0E1116; --ok:#35B58C; --amber:#E8A33D; --understeer:#6FB6E0; --oversteer:#E38560; --muted:#9AA3AD;
+    --g1:52%; --g2:44%; --g3:28%; --g4:18%; --vetro:rgba(255,255,255,.07); --vetro-bordo:rgba(255,255,255,.16);
   }
   /* icone stilizzate riusabili come maschera (colore dato da background-color) */
   :root{ --mask-sole:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Ccircle%20cx=%2232%22%20cy=%2232%22%20r=%2212%22/%3E%3Cg%20stroke=%22%23000%22%20stroke-width=%224.5%22%20stroke-linecap=%22round%22%3E%3Cpath%20d=%22M32%205v8M32%2051v8M5%2032h8M51%2032h8M12.9%2012.9l5.7%205.7M45.4%2045.4l5.7%205.7M51.1%2012.9l-5.7%205.7M12.9%2051.1l5.7-5.7%22/%3E%3C/g%3E%3C/svg%3E"); --mask-nuvola:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cpath%20d=%22M19%2038a9%209%200%200%201%201-17.9A13%2013%200%200%201%2045%2022a8.5%208.5%200%200%201%201%2016Z%22/%3E%3Cpath%20d=%22M22%2044l-3%209M32%2044l-3%209M42%2044l-3%209%22%20stroke=%22%23000%22%20stroke-width=%223.5%22%20stroke-linecap=%22round%22%20fill=%22none%22/%3E%3C/svg%3E"); --mask-sole-termometro:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cpath%20fill-rule=%22evenodd%22%20d=%22M32%2013a19%2019%200%201%200%200%2038a19%2019%200%201%200%200-38Z%20M28.2%2022a3.8%203.8%200%200%201%207.6%200V34a6.5%206.5%200%201%201-7.6%200Z%22/%3E%3Cpath%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%224.5%22%20stroke-linecap=%22round%22%20d=%22M32%203v6M32%2055v6M3%2032h6M55%2032h6M11.5%2011.5l4.2%204.2M48.3%2048.3l4.2%204.2M52.5%2011.5l-4.2%204.2M15.7%2048.3l-4.2%204.2%22/%3E%3Cpath%20d=%22M32%2035.7a3.6%203.6%200%201%200%200%207.2a3.6%203.6%200%201%200%200-7.2Z%22/%3E%3Cpath%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22%20d=%22M32%2039.3V31.5%22/%3E%3C/svg%3E"); --mask-auto-scivola:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cpath%20fill-rule=%22evenodd%22%20d=%22M21%209H43L50%2026H14ZM24.2%2013H39.8L44.3%2022.5H19.7Z%22/%3E%3Cpath%20fill-rule=%22evenodd%22%20d=%22M13%2024H51a5%205%200%200%201%205%205V36a5%205%200%200%201-5%205H13a5%205%200%200%201-5-5V29a5%205%200%200%201%205-5Z%20M17%2029.6a2.6%202.6%200%201%200%200%205.2a2.6%202.6%200%201%200%200-5.2Z%20M47%2029.6a2.6%202.6%200%201%200%200%205.2a2.6%202.6%200%201%200%200-5.2Z%22/%3E%3Cpath%20d=%22M12%2039h8v6.5a2%202%200%200%201-2%202h-4a2%202%200%200%201-2-2Z%20M44%2039h8v6.5a2%202%200%200%201-2%202h-4a2%202%200%200%201-2-2Z%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%23000%22%20stroke-width=%223.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M22.0%2049.8%20L23.11%2050.42%20L24.12%2051.04%20L24.91%2051.66%20L25.42%2052.28%20L25.6%2052.9%20L25.42%2053.52%20L24.91%2054.14%20L24.12%2054.76%20L23.11%2055.38%20L22.0%2056.0%20L20.89%2056.62%20L19.88%2057.24%20L19.09%2057.86%20L18.58%2058.48%20L18.4%2059.1%20L18.58%2059.72%20L19.09%2060.34%20L19.88%2060.96%20L20.89%2061.58%20L22.0%2062.2%22/%3E%3Cpath%20d=%22M42.0%2049.8%20L43.11%2050.42%20L44.12%2051.04%20L44.91%2051.66%20L45.42%2052.28%20L45.6%2052.9%20L45.42%2053.52%20L44.91%2054.14%20L44.12%2054.76%20L43.11%2055.38%20L42.0%2056.0%20L40.89%2056.62%20L39.88%2057.24%20L39.09%2057.86%20L38.58%2058.48%20L38.4%2059.1%20L38.58%2059.72%20L39.09%2060.34%20L39.88%2060.96%20L40.89%2061.58%20L42.0%2062.2%22/%3E%3C/g%3E%3C/svg%3E"); }
@@ -34,10 +37,12 @@
   body{
     margin:0; color:var(--text); font-family:var(--font-body);
     -webkit-font-smoothing:antialiased;
+    /* sfondo sfumato nei viola della chat (indaco, viola, magenta, un po' di azzurro): i blocchi di vetro ci stanno sopra */
     background:
-      radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 42%),
-      radial-gradient(circle at 88% 14%, color-mix(in srgb, var(--understeer) 14%, transparent), transparent 40%),
-      radial-gradient(circle at 50% 95%, color-mix(in srgb, var(--oversteer) 10%, transparent), transparent 45%),
+      radial-gradient(70% 45% at 10% 0%, color-mix(in srgb, #7b82f5 var(--g1), transparent), transparent 72%),
+      radial-gradient(60% 45% at 100% 24%, color-mix(in srgb, #a063f3 var(--g2), transparent), transparent 72%),
+      radial-gradient(70% 50% at 0% 72%, color-mix(in srgb, #cc66de var(--g3), transparent), transparent 72%),
+      radial-gradient(60% 45% at 100% 100%, color-mix(in srgb, #3dd6f5 var(--g4), transparent), transparent 72%),
       var(--bg);
     background-attachment:fixed;
   }
@@ -67,10 +72,11 @@
   .principio-corpo-in p{ margin:4px 0 0; max-width:90ch; }
   main{
     max-width:1120px; margin:0 auto; padding:0 20px 60px;
-    display:grid; grid-template-columns:400px 1fr; gap:24px;
+    display:grid; grid-template-columns:400px minmax(0, 1fr); gap:24px;
   }
+  main > section{ min-width:0; }
   @media (max-width:860px){
-    main{grid-template-columns:1fr;}
+    main{grid-template-columns:minmax(0, 1fr);}   /* senza minmax(0, …) una riga più larga dello schermo allarga la colonna e la pagina scorre di lato */
   }
   /* telefono: margini laterali ridotti e schede con la foto (condizioni, pista, auto) un po' più larghe del pannello */
   @media (max-width:600px){
@@ -86,6 +92,36 @@
     padding:20px;
   }
   .step{ margin-bottom:22px; }
+  /* sezioni separate: il pannello a sinistra non ha più il suo riquadro, ogni passo ha il proprio blocco di vetro (liquid glass) sullo sfondo sfumato */
+  #selectors{ background:none; border:0; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-radius:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+  #selectors > .blocco{ margin-bottom:0; }
+  .blocco{
+    background:linear-gradient(150deg, var(--vetro), color-mix(in srgb, var(--vetro) 55%, transparent));
+    -webkit-backdrop-filter:blur(26px) saturate(170%); backdrop-filter:blur(26px) saturate(170%);
+    border:1px solid var(--vetro-bordo); border-radius:var(--radius-scheda);
+    box-shadow:0 8px 30px rgba(20,10,50,.14), inset 0 1px 0 color-mix(in srgb, white 24%, transparent);
+    padding:20px;
+  }
+  /* pista e auto: con la scheda (foto) il riquadro di vetro È la scheda, da bordo a bordo; senza scheda restano etichetta e tendina */
+  .blocco-pista:has(select.in-scheda), .blocco-auto:has(select.in-scheda){ padding:0; overflow:hidden; border:none; box-shadow:0 8px 30px rgba(20,10,50,.14); }   /* senza il filo chiaro attorno */
+  /* senza scheda (nessuna pista o auto scelta) niente riquadro: solo la pillola «Scegli la pista» / «Scegli l'auto», larga come il pannello */
+  .blocco-pista:not(:has(select.in-scheda)), .blocco-auto:not(:has(select.in-scheda)){
+    background:none; border:none; box-shadow:none; padding:0; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .blocco-pista:not(:has(select.in-scheda)) > .step-label, .blocco-auto:not(:has(select.in-scheda)) > .step-label{ display:none; }
+  .blocco-pista .cambia-label, .blocco-auto .cambia-label{ border-radius:999px; }
+  .blocco-pista:has(select.in-scheda) > .step-label, .blocco-auto:has(select.in-scheda) > .step-label{ display:none; }
+  .blocco-pista:has(select.in-scheda) .pista-card, .blocco-auto:has(select.in-scheda) .pista-card{ border-radius:0; box-shadow:none; padding-left:20px; padding-right:20px; }
+  /* GT2 / GT3 / GT4: tre bottoni staccati sulla stessa riga, sopra il riquadro dell'auto, senza contenitore */
+  .choices.categoria-flot{ margin:0; gap:10px; }
+  .categoria-flot .choice-btn{ border-radius:999px; }
+  .categoria-flot .choice-glow{ border-radius:999px; }   /* anche il bottone scelto è a pillola */
+  .blocco-problema{ padding-bottom:0; }   /* l'ultimo livello visibile ha già il suo margine sotto */
+  /* il blocco del passo 2 è il riquadro luminoso della chat (bordo che gira + alone), largo come gli altri blocchi; con i bottoni aperti si allunga */
+  .blocco.testo-box{ margin-top:0; padding:20px 20px 0; border-radius:var(--radius-scheda);
+    background:linear-gradient(150deg, var(--vetro), color-mix(in srgb, var(--vetro) 55%, transparent)); }
+  .blocco.testo-box::before{ opacity:.24; }
+  .blocco.testo-box:focus-within::before{ opacity:.24; }
+  .blocco.testo-box:has(.testo-apri:hover)::before{ opacity:.4; }
   .step:last-of-type{ margin-bottom:0; }
   .step-label{
     display:flex; align-items:baseline; gap:8px; margin-bottom:10px;
@@ -102,9 +138,20 @@
   /* layout simmetrico (prova): i bottoni di ogni scelta stanno in colonne di uguale larghezza, testo centrato, invece di una riga che va a capo da sinistra */
   .choices{ display:grid; grid-template-columns:repeat(var(--col, 2), minmax(0, 1fr)); }
   .choices .choice-btn{ text-align:center; }
-  #fase-choices, #categoria-choices, #preferenza-choices{ --col:3; }
+  #fase-choices, #categoria-choices, #velocita-choices{ --col:3; }
+  /* prima la fase: cinque bottoni, tre sopra e due sotto più larghi (griglia a 6 colonne) */
+  #fase-choices.fase-gruppi{ grid-template-columns:repeat(6, minmax(0, 1fr)); }
+  #fase-choices.fase-gruppi .choice-btn{ grid-column:span 2; }
+  #fase-choices.fase-gruppi .choice-btn:nth-last-child(-n+2){ grid-column:span 3; }
+  /* bottoni della velocità di curva: nome sopra, fascia sotto, entrambi centrati */
+  .choice-btn .choice-main, .choice-btn .choice-sub{ display:block; text-align:center; white-space:nowrap; }
+  .choice-btn .choice-sub{ font-size:11.5px; opacity:.75; margin-top:2px; }
+  /* bottoni principali «sospesi» (come la pillola degli avvisi): ombra portata sotto, filo di luce sul bordo alto e 2px di sollevamento. Il sollevamento usa
+     la proprietà `translate` (non `transform`) così non litiga con le animazioni di comparsa né con l'effetto di pressione (scale). Si regola qui. */
+  :root{ --ombra-btn:0 8px 16px -3px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.28); --alza-btn:0 -2px; --bordo-btn:7%; }   /* --bordo-btn = intensità del bordino leggero di bottoni di vetro e pillole (colore del testo al 7%: chiaro sul tema scuro, scuro sul chiaro; 0% = nessun bordo) */
+  .choice-btn, .choice-glow, button.cta{ translate:var(--alza-btn); }
   .choice-btn{
-    font-family:var(--font-body); font-size:13.5px; padding:9px 13px; border-radius:var(--radius-sm);
+    font-family:var(--font-body); font-size:13.5px; padding:9px 13px; border-radius:var(--radius-btn);
     border:1px solid color-mix(in srgb, var(--border) 70%, transparent);
     background:color-mix(in srgb, var(--surface-2) 65%, transparent);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
@@ -112,6 +159,24 @@
     position:relative; z-index:1;
     transition:transform calc(.12s * var(--slow)) ease, border-color calc(.15s * var(--slow)) ease,
                background calc(.15s * var(--slow)) ease, color calc(.3s * var(--slow)) ease;
+  }
+  /* liquid glass piatto sui bottoni grigi (prova): più trasparenti, si legge leggermente cosa c'è sotto, solo un filo chiaro uniforme
+     come bordo (niente riflessi né ombre interne: sembrava una bolla 3D). La distorsione (--lg, filtro SVG creato da vetroLiquido
+     in script.js) piega solo una fascia sottile sul bordo; c'è solo su Chrome/Edge/Android: Safari la ignora. */
+  .choice-btn:not(.active), button#show-btn.sent{
+    background:color-mix(in srgb, var(--surface-2) 28%, transparent);
+    border-color:color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
+    -webkit-backdrop-filter:blur(1.5px) saturate(150%);
+    backdrop-filter:var(--lg,) blur(1.5px) saturate(150%);
+    box-shadow:var(--ombra-btn);
+  }
+  /* galleggia sopra la pagina: fondo più coprente e un po' più sfocato (il testo sotto non deve competere con la scritta), filo chiaro e ombra leggera */
+  button#show-btn.sent{
+    background:color-mix(in srgb, var(--surface-2) 55%, transparent);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
+    -webkit-backdrop-filter:blur(6px) saturate(150%);
+    backdrop-filter:var(--lg,) blur(6px) saturate(150%);
+    box-shadow:var(--ombra-btn);
   }
   .choice-btn:hover{ border-color:var(--accent); }
   .choice-btn:active{ transform:scale(.95); }
@@ -122,9 +187,9 @@
   }
   .choice-glow{
     position:absolute; left:0; top:0; width:0; height:0; z-index:0; pointer-events:none; opacity:0;
-    border-radius:var(--radius-sm); background-color:var(--glow-c, var(--luce));
+    border-radius:var(--radius-btn); background-color:var(--glow-c, var(--luce));
     box-shadow:0 0 0 1px var(--glow-c, var(--luce)), 0 0 18px 3px color-mix(in srgb, var(--glow-c, var(--luce)) 55%, transparent),
-               inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
+               inset 0 1px 0 color-mix(in srgb, white 35%, transparent), 0 8px 16px -3px rgba(0,0,0,.4);
     transition:left calc(.5s * var(--slow)) cubic-bezier(.34,1.3,.5,1),
                top calc(.5s * var(--slow)) cubic-bezier(.34,1.3,.5,1),
                width calc(.62s * var(--slow)) cubic-bezier(.22,1,.36,1),
@@ -133,6 +198,14 @@
                opacity calc(.3s * var(--slow)) ease;
   }
   .choice-glow.on{ opacity:1; }
+  /* senza colore proprio (Slick e Wet hanno data-glow) il bottone resta pieno come --luce e cambia solo l'alone: viola della chat */
+  /* colori da cambiare per i test: riempimento e due aloni (prova: tutto bianco) */
+  .choice-glow.colore-chat{
+    --riempi:#fff; --alone1:rgba(255,255,255,.55); --alone2:rgba(255,255,255,.22);
+    background-color:var(--riempi);
+    box-shadow:0 0 0 1px var(--riempi), 0 0 18px 3px var(--alone1), 0 0 30px 6px var(--alone2),
+               inset 0 1px 0 color-mix(in srgb, white 35%, transparent), 0 8px 16px -3px rgba(0,0,0,.4);
+  }
   .choice-glow.no-anim{ transition:none; }
   select.field{
     width:100%; font-family:var(--font-body); font-size:14px; padding:10px 12px; border-radius:var(--radius-sm);
@@ -154,7 +227,7 @@
     display:flex; align-items:center; justify-content:center; gap:8px; position:relative; z-index:4; pointer-events:none;
     width:100%; height:40px; padding:0 14px; border-radius:var(--radius-sm); overflow:hidden; white-space:nowrap;
     font-family:var(--font-body); font-size:14px; color:var(--text);
-    border:1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
     background:color-mix(in srgb, var(--surface-2) 65%, transparent);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
     transition:background calc(.2s * var(--slow)) ease, border-color calc(.2s * var(--slow)) ease, color calc(.2s * var(--slow)) ease, border-radius calc(.3s * var(--slow)) ease;
@@ -433,63 +506,28 @@
   .gomma-azioni{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.5; }
   .gomma-azioni li{ margin-bottom:3px; }
   button.cta{
-    width:100%; margin-top:22px; padding:13px 16px; border:none; border-radius:var(--radius-sm);
+    width:auto; align-self:center; margin-top:6px; padding:12px 34px; border:none; border-radius:999px;
     background:var(--luce); color:var(--luce-text); font-family:var(--font-body); font-weight:600;
     font-size:15px; cursor:pointer;
-    box-shadow:0 6px 24px color-mix(in srgb, var(--luce) 40%, transparent);
+    box-shadow:0 6px 24px color-mix(in srgb, var(--luce) 40%, transparent), var(--ombra-btn);
     transition:transform calc(.12s * var(--slow)) ease, box-shadow calc(.4s * var(--slow)) ease,
                background-color calc(.5s * var(--slow)) ease, color calc(.4s * var(--slow)) ease;
   }
-  button.cta:hover{ box-shadow:0 8px 30px color-mix(in srgb, var(--luce) 55%, transparent); }
+  /* «Mostra i consigli» resta sempre in basso nello schermo mentre si scorre il pannello delle scelte */
+  button#show-btn{ position:sticky; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:20; }
+  button.cta:hover{ box-shadow:0 8px 30px color-mix(in srgb, var(--luce) 55%, transparent), var(--ombra-btn); }
   button.cta:active{ transform:scale(.97); }
-  /* dopo il click la luce lascia il bottone (vedi .results-glow) e il bottone resta in versione vetro */
-  button#show-btn.sent{
-    background-color:color-mix(in srgb, var(--surface-2) 65%, transparent); color:var(--text);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
-  }
-  button#show-btn.sent:hover{ box-shadow:inset 0 0 0 1px var(--luce); }
+  /* dopo il click il bottone resta in versione vetro */
+  /* versione vetro: sfondo, bordo e riflessi sono quelli del liquid glass dei bottoni grigi (regola vicino a .choice-btn) */
+  button#show-btn.sent{ color:var(--text); }
+  button#show-btn.sent:hover{ outline:1px solid color-mix(in srgb, var(--luce) 60%, transparent); outline-offset:-1px; }
   button.cta:focus-visible, .choice-btn:focus-visible, select.field:focus-visible{
     outline:2px solid var(--luce); outline-offset:2px;
   }
   #results{ position:relative; }
-  /* La luce del bottone viaggia fino al pannello dei consigli e diventa un sottile bordo luminoso attorno ad esso.
-     Stato base = forma del bottone (chiusura, più rapida); .expanded = bordo attorno al pannello (apertura). */
-  .results-glow{
-    position:absolute; z-index:5; pointer-events:none; opacity:0; box-sizing:border-box;
-    left:0; top:0; width:0; height:0;
-    border:1.5px solid var(--luce); border-radius:var(--radius-sm);
-    background-color:color-mix(in srgb, var(--luce) 28%, transparent);
-    box-shadow:0 6px 24px 0 color-mix(in srgb, var(--luce) 40%, transparent), inset 0 0 0 0 transparent;
-    transition:left calc(.45s * var(--slow)) ease-in, top calc(.45s * var(--slow)) ease-in,
-               width calc(.45s * var(--slow)) ease-in, height calc(.45s * var(--slow)) ease-in,
-               border-radius calc(.45s * var(--slow)) ease-in, background-color calc(.3s * var(--slow)) ease,
-               box-shadow calc(.45s * var(--slow)) ease-in, opacity calc(.2s * var(--slow)) ease;
-  }
-  .results-glow.on{ opacity:1; }
-  .results-glow.expanded{
-    left:-1px; top:-1px; width:calc(100% + 2px); height:calc(100% + 2px); border-radius:var(--radius);
-    background-color:transparent;
-    box-shadow:0 0 14px 1px color-mix(in srgb, var(--luce) 55%, transparent),
-               inset 0 0 14px 0 color-mix(in srgb, var(--luce) 14%, transparent);
-    transition:left calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1), top calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1),
-               width calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1), height calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1),
-               border-radius calc(.75s * var(--slow)) ease, background-color calc(.4s * var(--slow)) ease,
-               box-shadow calc(.75s * var(--slow)) ease, opacity calc(.2s * var(--slow)) ease;
-  }
-  .results-glow.no-anim{ transition:none !important; }
-  /* dopo un secondo il bordo fa un'ultima pulsazione più forte e si spegne */
-  .results-glow.settle{ animation:glowOut calc(.9s * var(--slow)) ease-in-out forwards; }
-  @keyframes glowOut{
-    0%{ opacity:1; box-shadow:0 0 14px 1px color-mix(in srgb, var(--luce) 55%, transparent),
-                               inset 0 0 14px 0 color-mix(in srgb, var(--luce) 14%, transparent); }
-    40%{ opacity:1; box-shadow:0 0 30px 5px color-mix(in srgb, var(--luce) 90%, transparent),
-                                inset 0 0 24px 2px color-mix(in srgb, var(--luce) 30%, transparent); }
-    100%{ opacity:0; box-shadow:0 0 36px 6px color-mix(in srgb, var(--luce) 0%, transparent),
-                                 inset 0 0 28px 2px color-mix(in srgb, var(--luce) 0%, transparent); }
-  }
   /* consigli: entrano a cascata con un leggero rimbalzo (classe .rv messa da JS solo alla prima comparsa) */
-  .rv{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 65ms + 320ms) * var(--slow)); }
-  /* descrizioni di pista e auto: stessa cascata, senza l'attesa iniziale del bordo luminoso */
+  .rv{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 65ms + 80ms) * var(--slow)); }
+  /* descrizioni di pista e auto: stessa cascata */
   .dv{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 65ms + 60ms) * var(--slow)); }
   @keyframes rvIn{
     0%{ opacity:0; transform:translateY(18px) scale(.96); filter:blur(6px); }
@@ -505,8 +543,6 @@
   }
   @media (prefers-reduced-motion: reduce){
     .rv, .dv, .dv-out{ animation:none; }
-    .results-glow, .results-glow.expanded{ transition:none; }
-    .results-glow.settle{ animation:none; opacity:0; }
   }
   .results-empty{
     color:var(--muted); font-size:14px; padding:40px 10px; text-align:center; line-height:1.6;
@@ -527,26 +563,43 @@
   .tecnica-guida ul{ margin:0; padding-left:20px; }
   .tecnica-guida li{ font-size:13.5px; line-height:1.55; color:var(--text); margin-bottom:4px; }
   .redirect-btn{ margin-top:4px; }
+  /* ala posteriore consigliata per la pista (in cima ai consigli): stesse barrette della scheda pista, colori del tema */
+  .ala-consigliata{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:12px 16px; margin-bottom:20px; display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:14px;
+  }
+  .ala-testa{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .ala-titolo{ font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--text); }
+  .ala-consigliata .pc-barre i{ background:color-mix(in srgb, var(--text) 16%, transparent); }
+  .ala-consigliata .pc-barre i.on{ background:var(--text); box-shadow:0 0 6px color-mix(in srgb, var(--text) 35%, transparent); }
+  .ala-consigliata .pc-barre i.on.boost{ background:#00ffe5; box-shadow:0 0 8px #00ffe5; }
+  .ala-valore{ grid-row:span 2; font-family:var(--font-mono); white-space:nowrap; text-align:right; }
+  .ala-valore b{ font-size:26px; font-weight:700; color:var(--text); }
+  .ala-valore span{ font-size:13px; color:var(--muted); margin-left:4px; }
+  .ala-testa, .ala-nota{ grid-column:1; }
+  .ala-valore{ grid-column:2; grid-row:1 / span 2; }
+  .ala-nota{ margin:6px 0 0; font-size:12.5px; line-height:1.45; color:var(--muted); }
   .context-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
   .chip{
     font-family:var(--font-mono); font-size:12px; padding:5px 11px; border-radius:999px;
     background:color-mix(in srgb, var(--surface-2) 60%, transparent);
-    border:1px solid color-mix(in srgb, var(--border) 65%, transparent); color:var(--muted);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); color:var(--muted);
   }
   .chip.sym-sottosterzo{ border-color:var(--understeer); color:var(--understeer); }
   .chip.sym-sovrasterzo{ border-color:var(--oversteer); color:var(--oversteer); }
   .chip.chip-consigliato{ border-color:var(--accent); color:var(--accent); font-family:var(--font-body); }
-  :root{ --prio1:#E5484D; --prio2:#F08A24; --prio3:#E2B400; }
+  :root{ --prio1:#E5484D; --prio2:#F08A24; --prio3:#E2B400; --prio4:#0A9BC9; }
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; }
+    :root:not([data-theme="light"]){ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; --prio4:#3DD6F5; }
   }
-  :root[data-theme="dark"]{ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; }
+  :root[data-theme="dark"]{ --prio1:#FF6B70; --prio2:#FFA25A; --prio3:#FFD84D; --prio4:#3DD6F5; }
   .azione-testo.con-prio{ position:relative; padding-left:24px; }
   .prio{ position:absolute; left:0; top:2px; width:17px; height:17px; display:block; }
   .prio svg{ width:100%; height:100%; display:block; fill:currentColor; }
   .prio-1{ color:var(--prio1); }
   .prio-2{ color:var(--prio2); }
   .prio-3{ color:var(--prio3); }
+  .prio-4{ color:var(--prio4); }
   .tier{ margin-bottom:22px; }
   .tier-title{
     font-family:var(--font-display); font-size:20px; font-weight:700; margin:0 0 4px;
@@ -559,7 +612,7 @@
   .tier-facolt.aperto .facolt-testa svg{ transform:rotate(180deg); }
   .facolt-corpo{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows calc(.4s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.3s * var(--slow)) ease; }
   .tier-facolt.aperto .facolt-corpo{ grid-template-rows:1fr; opacity:1; }
-  .facolt-corpo-in{ min-height:0; overflow:hidden; padding-top:6px; }
+  .facolt-corpo-in{ min-height:0; overflow:hidden; padding:6px 10px 0; margin:0 -10px; }   /* i 10px laterali lasciano posto al bordo giallo delle righe con avviso */
   .tier-note{ font-size:12.5px; color:var(--amber); font-weight:500; margin:-2px 0 10px; }
   .tier-note-pista{ font-size:12.5px; color:var(--understeer); font-weight:500; margin:-2px 0 10px; }
   .azione{
@@ -587,16 +640,11 @@
   .perc-media{ color:var(--text); font-weight:500; }
   .perc-decisa{ color:var(--oversteer); font-weight:600; }
   .perc-old{ text-decoration:line-through; color:var(--muted); font-size:11px; margin-right:4px; }
+  /* quantità attuale (+3 click, +4 mm) nel colore dello stile di guida scelto, SOLO quando la preferenza l'ha spostata (ha accanto il vecchio valore barrato): classe .perc-pref e --pref-c le mette renderResults */
+  #results-content .perc-pref{ color:var(--pref-c); }
   .perc-reale{ display:block; font-size:11px; font-weight:400; color:var(--muted); margin-top:2px; }
   .perc-limite{ color:var(--muted); font-size:12px; }
-  .setup-panel{ margin-top:18px; }
-  .setup-toggle{ display:block; width:100%; font:inherit; font-size:13.5px; color:var(--text); background:transparent; border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 14px; cursor:pointer; text-align:left; }
-  .setup-toggle:hover{ background:color-mix(in srgb, var(--surface) 60%, transparent); }
-  .setup-toggle::after{ content:'▾'; float:right; color:var(--muted); transition:transform calc(.25s * var(--slow)); }
-  .setup-toggle[aria-expanded="true"]::after{ transform:rotate(180deg); }
-  .setup-corpo{ display:none; margin-top:12px; }
-  .setup-corpo.aperto{ display:block; animation:setupApri calc(.35s * var(--slow)) ease both; }
-  @keyframes setupApri{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+  .setup-avviso{ margin:0; font-size:12.5px; color:var(--muted); padding:10px 14px; border:1px dashed var(--border); border-radius:var(--radius-sm); }
   .perc-btn{ font:inherit; font-size:inherit; padding:2px 10px; border:1px solid var(--border); border-radius:999px; background:transparent; cursor:pointer; }
   .perc-btn:hover:not(:disabled){ background:color-mix(in srgb, var(--surface) 70%, transparent); border-color:var(--text); }
   .perc-btn:disabled{ opacity:.5; cursor:default; }
@@ -605,10 +653,35 @@
   .ripresenta{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; font-size:13px; color:var(--muted); }
   .ripresenta-btn{ font:inherit; font-size:12.5px; color:var(--text); background:transparent; border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 12px; cursor:pointer; }
   .ripresenta-btn:hover{ border-color:var(--text); }
+  /* report delle modifiche (sotto i consigli, nella tendina come i Facoltativi) */
+  .tier-report{ margin-top:16px; margin-bottom:0; }
+  .report-lista{ margin:0 0 10px; padding-left:18px; font-size:13px; line-height:1.5; }
+  .report-lista li{ margin:5px 0; }
+  .report-lista small{ display:block; font-size:11.5px; color:var(--muted); }
+  .report-azioni{ display:flex; flex-wrap:wrap; gap:8px; }
+  .report-btn{ font:inherit; font-size:12.5px; color:var(--text); background:transparent; border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 12px; cursor:pointer; }
+  .report-btn:hover{ border-color:var(--text); }
   .setup-riga{ display:grid; grid-template-columns:minmax(130px,1fr) minmax(120px,2fr) minmax(130px,1fr); gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--border); }
   .setup-riga:first-of-type{ border-top:none; }
   .setup-nome{ font-size:13.5px; }
-  .setup-riga input[type=range]{ width:100%; accent-color:var(--accent); }
+  /* slider del setup come quelli del livello di pilota e dello stile: binario piatto sottile, cursore a pillola bianca «sospesa» (ombra portata + filo di luce, alzata di 2px
+     come i bottoni, --ombra-btn), senza glow. Il cursore resta quello nativo (valori interi, tastiera e tocco gratis): misure --sw/--sh come il cursore degli slider a pillola. */
+  .setup-riga input[type=range]{ --sw:34px; --sh:22px; width:100%; height:32px; margin:0; background:transparent; -webkit-appearance:none; appearance:none; cursor:grab; outline:none; -webkit-tap-highlight-color:transparent; }
+  .setup-riga input[type=range]:active{ cursor:grabbing; }
+  .setup-riga input[type=range]::-webkit-slider-runnable-track{ height:8px; border-radius:999px; background:color-mix(in srgb, var(--text) 16%, transparent); }
+  .setup-riga input[type=range]::-moz-range-track{ height:8px; border-radius:999px; background:color-mix(in srgb, var(--text) 16%, transparent); }
+  .setup-riga input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:var(--sw); height:var(--sh); margin-top:calc((8px - var(--sh)) / 2 - 2px); border-radius:999px; border:0; background:#fff;
+    box-shadow:var(--ombra-btn); transition:transform calc(.25s * var(--slow)) cubic-bezier(.3,1.4,.5,1);
+  }
+  .setup-riga input[type=range]::-moz-range-thumb{
+    width:var(--sw); height:var(--sh); border-radius:999px; border:0; background:#fff; translate:0 -2px;
+    box-shadow:var(--ombra-btn); transition:transform calc(.25s * var(--slow)) cubic-bezier(.3,1.4,.5,1);
+  }
+  .setup-riga input[type=range]:active::-webkit-slider-thumb{ transform:scale(1.08); }
+  .setup-riga input[type=range]:active::-moz-range-thumb{ transform:scale(1.08); }
+  .setup-riga input[type=range]:focus-visible::-webkit-slider-thumb{ outline:2px solid color-mix(in srgb, var(--text) 60%, transparent); outline-offset:3px; }
+  .setup-riga input[type=range]:focus-visible::-moz-range-thumb{ outline:2px solid color-mix(in srgb, var(--text) 60%, transparent); outline-offset:3px; }
   .setup-valore{ font-family:var(--font-mono); font-size:12px; text-align:right; }
   .setup-riga.vuoto .setup-valore{ color:var(--muted); }
   .setup-riga.vuoto input[type=range]{ opacity:.45; }
@@ -616,6 +689,10 @@
   .setup-azzera:hover{ color:var(--text); }
   .setup-conferma{ display:inline-block; margin-top:12px; margin-right:10px; font:inherit; font-size:13px; font-weight:600; padding:7px 16px; border-radius:var(--radius-sm); border:1px solid var(--border); background:transparent; color:var(--muted); cursor:default; transition:background .25s, color .25s, box-shadow .25s; }
   .setup-conferma.da-confermare{ cursor:pointer; color:var(--accent-text); background:var(--accent); border-color:var(--accent); box-shadow:0 0 14px var(--luce, rgba(255,255,255,.25)); }
+  .setup-scarica{ display:block; margin-top:16px; font:inherit; font-size:13px; font-weight:600; padding:7px 16px; border-radius:var(--radius-sm); border:1px solid var(--accent); background:var(--accent); color:var(--accent-text); cursor:pointer; }
+  .setup-scarica:disabled{ background:transparent; border-color:var(--border); color:var(--muted); cursor:default; font-weight:500; }
+  .setup-scarica[hidden], .setup-scarica-nota[hidden]{ display:none; }
+  .setup-scarica-nota{ margin:8px 0 0; font-size:12px; color:var(--muted); line-height:1.45; }
   .setup-carica{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
   .setup-carica .setup-azzera{ margin-top:0; }
   .setup-esito{ font-size:12.5px; color:var(--muted); }
@@ -637,10 +714,8 @@
   .avviso-auto b{ color:var(--understeer); }
   .sconsigliata{ background:color-mix(in srgb, var(--oversteer) 8%, transparent); border-radius:var(--radius-sm); padding-left:8px; padding-right:8px; margin:0 -8px; }
   .azione-warn{ font-size:12px; color:var(--oversteer); margin-top:5px; font-weight:500; line-height:1.4; }
-  details.tyres{ margin-top:26px; border-top:1px solid var(--border); padding-top:16px; }
-  details.tyres summary{ cursor:pointer; font-weight:600; font-size:14px; }
   /* chiusura del riquadro: le schede escono in ordine inverso, più rapide dell'apertura */
-  details.tyres.closing .tyre-card{
+  .tyres.closing .tyre-card{
     animation:tyreOut calc(.3s * var(--slow)) ease-in both;
     animation-delay:calc(var(--i,0) * 40ms * var(--slow));
   }
@@ -648,21 +723,35 @@
     from{ opacity:1; transform:none; filter:blur(0); }
     to{ opacity:0; transform:translateY(-12px) scale(.95); filter:blur(5px); }
   }
-  @media (prefers-reduced-motion: reduce){ details.tyres.closing .tyre-card{ animation:none; } }
+  @media (prefers-reduced-motion: reduce){ .tyres.closing .tyre-card{ animation:none; } }
   /* calcolatore carburante: si apre in sovraimpressione (fondo sfocato) partendo dal bottone con la calcolatrice, accanto al caricamento del setup */
   #selectors{ position:relative; }
   .calc-btn{
     position:absolute; top:15px; right:15px; z-index:2; width:55px; height:55px; padding:0; border-radius:16px; cursor:pointer; display:grid; place-items:center;   /* quadrato smussato come le icone delle app iOS, nell'angolo in alto a destra della scheda */
-    border:1px solid color-mix(in srgb, var(--border) 70%, transparent); color:var(--text);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); color:var(--text);
     background:color-mix(in srgb, var(--surface-2) 65%, transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
     transition:border-color calc(.2s * var(--slow)) ease, background calc(.2s * var(--slow)) ease, opacity calc(.15s * var(--slow)) ease;
   }
   .calc-btn:hover{ border-color:color-mix(in srgb, var(--border) 100%, var(--text) 30%); }
   .calc-btn.nascosto{ opacity:0; pointer-events:none; }
   .calc-ico{ width:18px; height:22px; background-color:currentColor; -webkit-mask:url('assets/maschere/calcolatrice.png') center / contain no-repeat; mask:url('assets/maschere/calcolatrice.png') center / contain no-repeat; }
+  /* TEMPORANEO: appunti di lavoro (bottone accanto alla calcolatrice e finestra) */
+  .note-btn{ right:80px; }
+  .note-modal{ width:min(560px, 100%); }
+  .note-modal h2 small, .note-modal h3 small{ font-weight:400; color:var(--muted); }
+  .note-modal h3{ margin:18px 0 6px; font-size:14px; font-weight:600; }
+  .note-modal ol, .note-modal ul{ margin:0; padding-left:20px; font-size:13px; line-height:1.5; }
+  .note-modal li{ margin:5px 0; }
+  .note-modal code{ font-family:var(--font-mono); font-size:12px; }
   .fuel-overlay{ position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:20px; }
   .fuel-overlay[hidden]{ display:none; }
   .fuel-fondo{ position:absolute; inset:0; background:rgba(8,10,14,.38); -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%); }
+  #chat-fondo{ -webkit-backdrop-filter:blur(5px) saturate(120%); backdrop-filter:blur(5px) saturate(120%); background:rgba(8,10,14,.3); }   /* dietro la chat la pagina resta più leggibile che dietro il calcolatore */
+  /* finestra «sul posto» (chat): non al centro dello schermo; la posizione (margini) la mette JS partendo dalla scheda */
+  .fuel-overlay.sul-posto{ display:block; place-items:start; padding:0; overflow-y:auto; overscroll-behavior:contain; }
+  .fuel-overlay.sul-posto[hidden]{ display:none; }
+  .fuel-overlay.sul-posto .fuel-fondo{ position:fixed; }
+  .fuel-overlay.sul-posto .chat-modal{ width:min(680px, calc(100% - 40px)); }
   .fuel-modal{
     position:relative; width:min(460px, 100%); max-height:calc(100dvh - 40px); overflow:auto; padding:20px; border-radius:var(--radius-scheda);
     background:color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter:blur(28px) saturate(160%); backdrop-filter:blur(28px) saturate(160%);
@@ -673,7 +762,7 @@
   .fuel-testa h2{ margin:0; font-size:15px; font-weight:600; }
   .fuel-chiudi{
     width:28px; height:28px; border-radius:50%; display:grid; place-items:center; cursor:pointer; color:var(--text); padding:0;
-    border:1px solid color-mix(in srgb, var(--border) 70%, transparent); background:color-mix(in srgb, var(--surface-2) 65%, transparent);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); background:color-mix(in srgb, var(--surface-2) 65%, transparent);
   }
   .fuel-chiudi:hover{ border-color:color-mix(in srgb, var(--border) 100%, var(--text) 30%); }
   .fuel-campo{ display:flex; flex-direction:column; gap:6px; margin-top:16px; }
@@ -692,6 +781,109 @@
   }
   input.field:focus{ outline:none; border-color:color-mix(in srgb, var(--accent) 70%, transparent); }
   input.field::placeholder{ color:var(--muted); opacity:.55; }
+  /* casella «Descrivilo con parole tue»: tema colorato della prima versione (bordo di 1,5 px che gira + alone sfumato dello stesso colore sotto e attorno al riquadro),
+     con l'alone più tenue perché il colore passa anche sotto il testo (indaco e viola scuro con un po' di magenta; niente rosso/arancio/giallo, riservati alle priorità) */
+  @property --testo-ang{ syntax:'<angle>'; initial-value:0deg; inherits:false; }
+  @keyframes testoGira{ to{ --testo-ang:360deg; } }
+  .testo-box{
+    position:relative; isolation:isolate; margin-top:18px; padding:14px 14px 14px;
+    border-radius:var(--radius); background:color-mix(in srgb, var(--surface) 95%, transparent);
+  }
+  .testo-box::before, .testo-box::after{
+    content:''; position:absolute; border-radius:inherit; pointer-events:none;
+    background:conic-gradient(from var(--testo-ang), #7b82f5, #a063f3, #cc66de, #3dd6f5, #7b82f5);
+    animation:testoGira calc(7s * var(--slow)) linear infinite;
+  }
+  .testo-box::before{ inset:-2px; z-index:-1; filter:blur(14px); opacity:.3; transition:opacity .4s ease; }   /* alone: .3 invece di .5 della prima versione, così la scritta si legge */
+  .testo-box:focus-within::before, .testo-apri:hover::before{ opacity:.5; }
+  .testo-box::after{                 /* bordo nitido: la sfumatura si vede solo in una cornice di 1,5 px */
+    inset:0; padding:1.5px;
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude;
+  }
+  @media (prefers-reduced-motion: reduce){ .testo-box::before, .testo-box::after{ animation:none; } }
+  .testo-titolo{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text); }
+  h2.testo-titolo{ margin:0; font-size:15px; }
+  /* scheda nella pagina (com'era la prima versione: titolo, campo e «Capisci»): campo e bottone sono finti, al clic si apre la finestra della chat (come il calcolatore) */
+  .testo-apri{ border-radius:var(--radius-sm); display:block; width:100%; box-sizing:border-box; text-align:left; font:inherit; font-size:14px; color:var(--text); cursor:text; transition:opacity calc(.15s * var(--slow)) ease; }
+  .testo-apri:focus-visible{ outline:2px solid color-mix(in srgb, var(--text) 55%, transparent); outline-offset:3px; }
+  .testo-apri.nascosto{ opacity:0; pointer-events:none; }
+  .testo-form.testo-form-finto{ flex-direction:row; align-items:center; margin-top:10px; pointer-events:none; }
+  .testo-finto{
+    flex:1; min-width:0; box-sizing:border-box; padding:9px 14px; border-radius:var(--radius-sm); font-size:14px; line-height:1.4; text-align:left; color:var(--muted);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); background:color-mix(in srgb, var(--surface-2) 65%, transparent);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .testo-apri:hover .testo-finto{ border-color:color-mix(in srgb, var(--border) 100%, var(--text) 25%); }
+  .testo-apri:hover .testo-invia{ background-position:100% 0; box-shadow:0 0 20px rgba(160,99,243,.6); }
+  .testo-riepilogo{ margin-top:10px; padding:0 4px; }
+  .testo-bottoni-pagina{ display:inline-block; margin:6px 0 0; }
+  /* «Oppure scegli con i bottoni»: scritta piccola sotto il riquadro della chat; il clic apre sotto un riquadro con i soli bottoni */
+  #bottoni-apri{ display:block; align-self:flex-start; margin:-6px 0 -4px 14px; }
+  #bottoni-apri[hidden]{ display:none; }
+  /* riquadro dei bottoni: si apre in altezza (grid 0fr→1fr); da chiuso il margine negativo annulla lo spazio tra i blocchi */
+  .bottoni-wrap{ display:grid; grid-template-rows:0fr; opacity:0; margin-top:-14px;
+    transition:grid-template-rows calc(.32s * var(--slow)) ease, opacity calc(.2s * var(--slow)) ease, margin-top calc(.32s * var(--slow)) ease; }
+  .bottoni-wrap.aperto{ grid-template-rows:1fr; opacity:1; margin-top:0;
+    transition:grid-template-rows calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.35s * var(--slow)) ease, margin-top calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+  .bottoni-clip{ min-height:0; overflow:hidden; border-radius:var(--radius-scheda); }
+  .blocco-bottoni{ padding-bottom:0; }   /* l'ultimo livello visibile ha già il suo margine sotto */
+  .bottoni-wrap:not(.aperto) .bottoni-clip{ visibility:hidden; transition:visibility 0s calc(.32s * var(--slow)); }
+  @media (prefers-reduced-motion: reduce){ .bottoni-wrap, .bottoni-wrap.aperto{ transition:none; } }
+  /* finestra della chat: più larga del calcolatore, con la stessa cornice luminosa (l'alone esce dal bordo: niente overflow) */
+  .chat-modal{ width:min(680px, 100%); overflow:visible; max-height:none; padding:20px; border-radius:var(--radius-scheda); margin-top:0;
+    box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  .chat-modal.testo-box::before{ opacity:.17; }   /* la finestra è grande e ha il testo lungo: alone più tenue della scheda */
+  .chat-modal.testo-box:focus-within::before{ opacity:.26; }
+  .chat-modal .fuel-testa{ gap:10px; }
+  .chat-modal .testo-bottoni{ margin-left:auto; }
+  .testo-bottoni{ margin-left:auto; font:inherit; font-size:12px; font-weight:500; color:var(--muted); background:transparent; border:0; padding:2px 4px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .testo-bottoni:hover{ color:var(--text); }
+  .testo-bottoni[hidden]{ display:none; }
+  /* dopo i bottoni del problema (che si nascondono con la casella di testo) il riquadro «carattere naturale» resta fuori dal passo */
+  #problema-step.visible + #carattere-naturale.visible{ margin-top:-12px; }
+  #carattere-naturale.visible{ margin-bottom:22px; }
+  .testo-step{ margin-bottom:18px; }
+  /* iconcina «i» nei bottoni Asciutto/Bagnato: apre la descrizione; dopo la scelta fa un piccolo ingrandimento per farsi notare */
+  .info-i{
+    position:absolute; left:10px; top:50%; width:20px; height:20px; margin-top:-10px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+    border:1.5px solid currentColor; font:italic 700 12px/1 Georgia, 'Times New Roman', serif; opacity:.65; cursor:pointer;
+    transition:opacity calc(.2s * var(--slow)) ease, background calc(.2s * var(--slow)) ease, transform calc(.2s * var(--slow)) ease;
+  }
+  .info-i:hover, .info-i.aperta{ opacity:1; background:color-mix(in srgb, currentColor 18%, transparent); }
+  .info-i:focus-visible{ outline:2px solid currentColor; outline-offset:2px; opacity:1; }
+  .info-i.pulsa{ animation:infoPulsa calc(.9s * var(--slow)) cubic-bezier(.34,1.45,.5,1) .15s 2 both; }
+  @keyframes infoPulsa{ 0%{ transform:scale(1); } 40%{ transform:scale(1.55); opacity:1; } 100%{ transform:scale(1); } }
+  /* descrizione di asciutto/bagnato: scende a tendina dal bottone scelto (origine = centro del bottone) */
+  #condizioni-wrap{ --cond-ox:50%; }
+  #condizioni-wrap .condizioni-info{ margin-top:2px; transform-origin:var(--cond-ox) 0; }
+  #condizioni-wrap .condizioni-info.tendina{ animation:condTendina calc(.6s * var(--slow)) cubic-bezier(.22,1,.36,1) both; }
+  @keyframes condTendina{ from{ opacity:0; transform:scale(.55, .2) translateY(-10px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .info-i.pulsa, #condizioni-wrap .condizioni-info.tendina{ animation:none; } }
+  .testo-stella{ width:16px; height:16px; flex:none; }
+  .testo-form{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .testo-input{
+    width:100%; box-sizing:border-box; min-height:96px; max-height:220px; resize:none; font-family:inherit; font-size:15px; line-height:1.5; padding:12px 14px; text-align:left;
+    border-radius:var(--radius-sm); border:1px solid color-mix(in srgb, var(--border) 70%, transparent); color:var(--text);
+    background:color-mix(in srgb, var(--surface-2) 75%, transparent);
+  }
+  .testo-input:focus{ outline:none; border-color:color-mix(in srgb, var(--accent) 70%, transparent); }
+  .testo-input::placeholder{ color:var(--muted); opacity:.6; }
+  .testo-riga{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .testo-suggerimento{ font-size:11.5px; color:var(--muted); }
+  .testo-invia{
+    font:inherit; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; color:#fff; border:0;
+    padding:9px 16px; border-radius:var(--radius-sm);
+    background:linear-gradient(120deg, #7b82f5, #a063f3 55%, #cc66de); background-size:150% 100%; background-position:0 0;
+    transition:background-position .5s ease, box-shadow .3s ease; box-shadow:0 0 14px rgba(160,99,243,.4);
+  }
+  .testo-invia:hover{ background-position:100% 0; box-shadow:0 0 20px rgba(160,99,243,.6); }
+  .testo-esito{ margin-top:10px; font-size:13px; color:var(--muted); line-height:1.5; }
+  .testo-esito[hidden]{ display:none; }
+  .testo-esito b{ color:var(--text); font-weight:600; }
+  .testo-esito .testo-nota{ display:block; margin-top:2px; }
+  .testo-esito .setup-pista-btn{ margin-left:0; margin-right:8px; margin-top:6px; }
   input.fuel-box{ width:52px; }
   input.fuel-box-lungo{ width:68px; }
   input.fuel-consumo{ width:100%; max-width:200px; text-align:left; padding-left:12px; }
@@ -710,7 +902,7 @@
   .fuel-card-titolo{ font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
   .fuel-card-valore{ font-family:var(--font-display); font-weight:700; font-size:42px; line-height:1.05; margin-top:4px; }
   .fuel-card-valore small{ font-family:var(--font-body); font-size:14px; font-weight:500; margin-left:4px; color:var(--muted); }
-  .tyre-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:14px; }
+  .tyre-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:0; }
   .tyre-card{
     background:color-mix(in srgb, var(--surface-2) 55%, transparent);
     -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
@@ -740,7 +932,233 @@
 .cond-valori{ display:flex; flex-direction:column; gap:2px; margin-bottom:8px; font-size:12.5px; text-shadow:0 1px 6px rgba(0,0,0,.45); }   /* semplici scritte, non più pillole */
 .cond-dato b{ font-weight:600; opacity:.8; }
 .cond-dato-pressione b{ opacity:1; }
+.cond-lista{ padding-left:18px; list-style:disc; }
+.cond-lista li{ margin-top:3px; padding-left:2px; }
 .cond-perche{ margin:0; font-size:13px; line-height:1.55; font-weight:500; text-shadow:0 1px 6px rgba(0,0,0,.45); }
 
 .avviso-auto-lista{ margin:6px 0 0; padding-left:18px; }
 .avviso-auto-lista li{ margin:3px 0; }
+
+/* proposte delle curve nella chat */
+.testo-esito .testo-curve{ margin-top:8px; }
+.testo-esito .testo-curve .testo-nota{ margin-bottom:2px; }
+.testo-esito .setup-pista-btn.attivo{ border-color:var(--text); background:color-mix(in srgb, var(--text) 12%, transparent); }
+
+/* anteprima mentre scrivi, sopra il campo della chat: il riquadro si apre in altezza (grid 0fr→1fr; il margine negativo toglie lo spazio del gap quando è chiuso) */
+.testo-live{ display:grid; grid-template-rows:0fr; margin-bottom:-10px; opacity:0; font-size:13px; line-height:1.5; color:var(--muted);
+  transition:grid-template-rows calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1), margin-bottom calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.3s * var(--slow)) ease; }
+.testo-live.aperto{ grid-template-rows:1fr; margin-bottom:0; opacity:1; }
+.testo-live-in{ min-height:0; overflow:hidden; }
+.testo-live .testo-live-k{ color:var(--text); font-weight:600; }
+.testo-live .testo-live-nota{ margin-top:2px; }
+.testo-live [hidden]{ display:none; }
+.testo-live .curva-chip-lista:empty{ margin:0; }
+@media (prefers-reduced-motion: reduce){ .testo-live{ transition:none; } }
+
+/* chip delle curve: icona della direzione, nome e sotto velocità (tre barrette) e fase critica */
+.curva-chip-lista{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.curva-chip{ display:flex; align-items:center; gap:10px; padding:8px 14px 8px 11px; font:inherit; color:var(--text); text-align:left; cursor:pointer;
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); border-radius:var(--radius-sm); background:color-mix(in srgb, var(--text) 5%, transparent);
+  transition:border-color .2s ease, background .2s ease, transform .2s ease, opacity calc(.2s * var(--slow)) ease; }
+.curva-chip:hover{ border-color:var(--text); }
+.curva-chip:active{ transform:scale(.98); }
+.curva-chip.attivo{ border-color:var(--text); background:color-mix(in srgb, var(--text) 13%, transparent); }
+.curva-chip.esce{ opacity:0; transform:scale(.94); pointer-events:none; }
+.cc-ico{ display:grid; place-items:center; flex:none; width:26px; height:26px; border-radius:8px; background:color-mix(in srgb, var(--text) 9%, transparent); }
+.cc-testo{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+.cc-nome{ font-weight:600; font-size:13.5px; line-height:1.25; }
+.cc-meta{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); line-height:1.3; }
+.cc-vel{ display:inline-flex; align-items:flex-end; gap:2px; height:10px; }
+.cc-vel i{ display:block; width:3px; border-radius:1px; background:color-mix(in srgb, var(--text) 25%, transparent); }
+.cc-vel i:nth-child(1){ height:4px; } .cc-vel i:nth-child(2){ height:7px; } .cc-vel i:nth-child(3){ height:10px; }
+.cc-vel i.on{ background:var(--text); }
+@media (prefers-reduced-motion: reduce){ .curva-chip{ transition:none; } }
+
+/* ---------- stile di guida: slider a 5 posizioni fisse con binario liscio (prova) ----------
+   Stile piatto: binario sottile, cursore a pillola (non tondo) del colore della posizione (azzurro, verde, bianco, arancione, rosso = simboli di priorità),
+   mescolato in modo continuo mentre si muove: --v (0-4), --ca/--cb/--t li scrive disegnaStile. Il movimento è una molla in JS (passoStile).
+   Il bagliore dietro la pillola è `.stile-alone` (fisso, nessuna animazione). Misure della pillola: --pw/--ph (la larghezza STILE_W in script.js deve coincidere con --pw). */
+.stile{
+  --v:2; --k:0; --ca:#fff; --cb:#fff; --t:0%; --pw:42px; --ph:26px;
+  --stile-c:color-mix(in srgb, var(--cb) var(--t), var(--ca));
+  display:flex; flex-direction:column; gap:12px; margin-bottom:8px;
+}
+.stile-pista{ position:relative; height:40px; margin:2px 0; cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; outline:none; }
+.stile.premuto .stile-pista{ cursor:grabbing; }
+.stile-binario{ position:absolute; left:0; right:0; top:50%; height:8px; margin-top:-4px; border-radius:999px; background:color-mix(in srgb, var(--text) 16%, transparent); }
+.stile-pallino, .stile-alone{ position:absolute; top:50%; left:calc(var(--pw) / 2 + (100% - var(--pw)) * var(--v) / var(--n, 4)); pointer-events:none; }
+/* bagliore dietro la pillola: luce del colore della posizione, appena più in basso (illumina il binario e dà profondità); l'intensità cresce con la distanza dal centro (--k) */
+.stile-alone{
+  --ex:calc(26px * var(--ka, 1)); --ey:calc(22px * var(--ka, 1));   /* quanto il bagliore sporge dalla pillola (--ka lo scala: Dilettante più stretto) */
+  z-index:1; width:calc(var(--pw) + var(--ex)); height:calc(var(--ph) + var(--ey)); margin:calc((var(--ph) + var(--ey)) / -2 + 3px) 0 0 calc((var(--pw) + var(--ex)) / -2);
+  border-radius:999px; background:var(--stile-c); filter:blur(8px); opacity:calc(.2 + .54 * var(--k));   /* 10% meno forte della prima versione (.22 + .6·k) */
+}
+.stile-pallino{
+  z-index:3; width:var(--pw); height:var(--ph); margin:calc(var(--ph) / -2) 0 0 calc(var(--pw) / -2); border-radius:999px;
+  background:var(--stile-c); border:1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  box-shadow:0 1px 4px rgba(0,0,0,.28);
+  transition:transform calc(.25s * var(--slow)) cubic-bezier(.3,1.4,.5,1);
+}
+.stile.premuto .stile-pallino{ transform:scale(1.08); }
+.stile-pista:focus-visible .stile-pallino{ outline:2px solid color-mix(in srgb, var(--text) 60%, transparent); outline-offset:3px; }   /* solo da tastiera (Tab), non con mouse o dito */
+.stile-estremi{ display:grid; grid-template-columns:1fr auto 1fr; align-items:baseline; gap:8px; font-size:12.5px; }
+.stile-lato{ color:var(--muted); transition:opacity calc(.25s * var(--slow)); }
+.stile-lato.nascosto{ opacity:0; }
+.stile-lato-sx{ text-align:left; color:var(--prio4); }
+.stile-lato-dx{ text-align:right; color:var(--prio1); }
+.stile-nome{ font-weight:600; font-size:14px; text-align:center; color:color-mix(in srgb, var(--stile-c) 72%, var(--text)); }
+.stile-desc{ margin:0; font-size:12.5px; color:var(--muted); text-align:center; min-height:2.6em; }
+.stile-livello .stile-lato-sx, .stile-livello .stile-lato-dx{ color:var(--muted); }   /* i lati del livello non hanno i colori di priorità dello stile */
+.livello-nota{ margin:14px 0 0; font-size:12.5px; line-height:1.5; color:var(--muted); }
+
+/* ---------- avviso in sovraimpressione (pillola di vetro in alto, con «Va bene») ----------
+   Compare quando l'utente conferma valori del setup anomali (mostraAvvisiSetup: toe posteriore sotto +0,05, bumpstop range posteriore sotto il 50% su piste a poca ala). */
+.avviso-setup-wrap{ position:fixed; left:0; right:0; top:calc(14px + env(safe-area-inset-top, 0px)); z-index:70; display:flex; justify-content:center; padding:0 14px; pointer-events:none; }
+.avviso-setup{
+  pointer-events:auto; display:flex; align-items:center; gap:14px; max-width:600px; padding:12px 12px 12px 18px; border-radius:30px;
+  /* stesso stile della pillola «n avvisi» (stile da riusare per tutti gli avvisi gialli): vetro giallino con le stesse variabili (--pill-giallo, --pill-vetro), bordo quasi invisibile,
+     nessun glow, solo l'ombra portata e il filo di luce in alto che la fanno sembrare sospesa */
+  background:color-mix(in srgb, var(--prio3) var(--avviso-giallo), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent));
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); color:var(--text);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  box-shadow:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.avviso-ico{ flex:none; display:flex; color:inherit; }
+.avviso-testi{ flex:1; min-width:0; }
+.avviso-testi p{ margin:0; font-size:13.5px; line-height:1.45; }
+.avviso-testi p + p{ margin-top:8px; }
+.avviso-ok{
+  flex:none; border:none; border-radius:999px; padding:10px 20px; cursor:pointer; font-family:var(--font-body); font-weight:600; font-size:13.5px;
+  background:#fff; color:#1c1600; box-shadow:var(--ombra-btn); translate:var(--alza-btn); transition:transform calc(.12s * var(--slow)) ease;   /* bottone sospeso come quelli principali */
+}
+.avviso-ok:active{ transform:scale(.96); }
+.avviso-azioni{ flex:none; display:flex; gap:8px; align-items:center; }
+.avviso-sec{
+  flex:none; border:none; border-radius:999px; padding:10px 16px; cursor:pointer; font-family:var(--font-body); font-weight:600; font-size:13.5px;
+  background:color-mix(in srgb, white 22%, transparent); color:var(--text); box-shadow:var(--ombra-btn); translate:var(--alza-btn);
+  transition:transform calc(.12s * var(--slow)) ease, background calc(.15s * var(--slow)) ease;
+}
+.avviso-sec:hover{ background:color-mix(in srgb, white 34%, transparent); }
+.avviso-sec:active{ transform:scale(.96); }
+@media (max-width:600px){ .avviso-setup{ display:grid; grid-template-columns:auto 1fr; align-items:start; gap:12px; padding:16px 16px 14px; border-radius:26px; } .avviso-ico{ padding-top:1px; } .avviso-ok{ grid-column:1 / -1; justify-self:end; } .avviso-azioni{ grid-column:1 / -1; justify-self:end; } }
+
+/* riga di uno slider del setup messa in luce dalla pillola del 30%: stesso giallo leggero sospeso delle righe evidenziate dagli avvisi (--riga-giallo), per 5 secondi */
+.setup-riga{ position:relative; isolation:isolate; transition:transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+.setup-riga::after{
+  content:''; position:absolute; z-index:-1; inset:2px -8px; border-radius:var(--radius-sm); pointer-events:none; opacity:0; transform:scale(.985);
+  background:color-mix(in srgb, var(--prio3) var(--riga-giallo), transparent);
+  box-shadow:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);
+  transition:opacity calc(.4s * var(--slow)) ease, transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1);
+}
+.setup-riga.in-giallo{ transform:translateY(-2px); }
+.setup-riga.in-giallo::after{ opacity:1; transform:none; }
+.azione.in-giallo::after{ opacity:1; transform:none; }
+.azione.in-giallo{ transform:translateY(-2px); }   /* righe dei consigli messe in luce dalla pillola del 30% (parametri alternativi) */
+@media (prefers-reduced-motion: reduce){ .setup-riga, .setup-riga::after{ transition:none; } }
+
+/* ---------- output a blocchi (come i passi a sinistra): info, una carta per priorità, pillola «n avvisi», setup e pressioni dietro scritte piccole ---------- */
+#results{ position:relative; display:flex; flex-direction:column; gap:14px; }
+.results-stage{ position:relative; }
+#results-content > * + *{ margin-top:14px; }
+#results-content > .blocco{ margin-bottom:0; }
+.blocco.tier{ margin-bottom:0; }
+.blocco-info > :last-child{ margin-bottom:0; }
+.results-empty.blocco{ padding:40px 20px; }
+/* scritte piccole che aprono un blocco (stesso stile di «Oppure scegli con i bottoni») */
+.link-sez{ display:block; align-self:flex-start; margin:0 0 0 14px; font:inherit; font-size:12px; font-weight:500; color:var(--muted); background:transparent; border:0; padding:2px 4px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-align:left; }
+.link-sez:hover{ color:var(--text); }
+.sez-corpo{ display:grid; grid-template-rows:0fr; opacity:0; margin-top:0;
+  transition:grid-template-rows calc(.32s * var(--slow)) ease, opacity calc(.2s * var(--slow)) ease, margin-top calc(.32s * var(--slow)) ease; }
+.sez-corpo.aperto{ grid-template-rows:1fr; opacity:1; margin-top:10px;
+  transition:grid-template-rows calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.35s * var(--slow)) ease, margin-top calc(.5s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+.sez-clip{ min-height:0; overflow:hidden; border-radius:var(--radius-scheda); padding-bottom:30px; margin-bottom:-30px; }   /* il margine lascia vedere l'ombra del blocco sotto */
+.sez-corpo:not(.aperto) .sez-clip{ visibility:hidden; transition:visibility 0s calc(.32s * var(--slow)); }
+.setup-corpo .tier{ margin-bottom:0; }
+.setup-corpo .tier-title{ margin-bottom:2px; }
+@media (prefers-reduced-motion: reduce){ .sez-corpo, .sez-corpo.aperto{ transition:none; } }
+
+/* messaggi con il loro colore: ambra (nota), azzurro (per questa auto), verde (tecnica di guida). Il bagliore è fisso; all'apparire dei consigli si accende una volta */
+.principio, .tecnica-guida{ --gl:var(--amber); box-shadow:0 0 0 1px color-mix(in srgb, var(--gl) 24%, transparent), 0 0 22px color-mix(in srgb, var(--gl) 26%, transparent); }
+.principio{ background:color-mix(in srgb, var(--gl) 8%, color-mix(in srgb, var(--surface-2) 55%, transparent)); }
+.avviso-auto{ --gl:var(--understeer); }
+.tecnica-guida{ --gl:var(--ok); }
+.glow-entra{ animation:glowEntra calc(1.3s * var(--slow)) ease-out both; animation-delay:calc(var(--gd, 0ms) * var(--slow)); }
+@keyframes glowEntra{
+  0%{ box-shadow:0 0 0 1px transparent, 0 0 0 0 transparent; }
+  45%{ box-shadow:0 0 0 1px color-mix(in srgb, var(--gl) 60%, transparent), 0 0 36px 3px color-mix(in srgb, var(--gl) 52%, transparent); }
+  100%{ box-shadow:0 0 0 1px color-mix(in srgb, var(--gl) 24%, transparent), 0 0 22px color-mix(in srgb, var(--gl) 26%, transparent); }
+}
+@media (prefers-reduced-motion: reduce){ .glow-entra{ animation:none; } }
+
+/* ===== TRASPARENZA DEL GIALLO DEGLI AVVISI: si regola con queste tre variabili (percentuale più alta = più giallo, meno trasparente) ===== */
+:root{
+  --pill-giallo:70%;         /* pillola «n avvisi»: quanto giallo c'è nello sfondo (valore messo da Vale) */
+  --pill-vetro:25%;          /* pillola: quanto lascia passare lo sfondo della pagina (valore messo da Vale) */
+  --pill-giallo-attiva:75%;  /* la stessa pillola quando è premuta (un po' più gialla) */
+  --avviso-giallo:30%;       /* pillole gialle in alto (conferma, domanda del report, alternative): meno gialle della pillola «n avvisi» perché hanno più testo */
+  --riga-giallo:20%;         /* righe evidenziate dalla pillola: giallo leggero dentro (meno della pillola) */
+}
+/* pillola gialla «n avvisi»: vetro giallino poco trasparente, bordo sottile e glow giallo esterno (box-shadow); il resto del vetro (quanto lascia passare lo sfondo)
+   è --pill-vetro. Le righe evidenziate hanno bordo-glow esterno e un giallo leggero dentro (--riga-giallo). */
+.avvisi-pill{
+  --gc:var(--prio3);
+  display:flex; align-items:center; gap:8px; width:fit-content; font:inherit; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer;
+  padding:8px 16px 8px 12px; border-radius:999px;
+  background:color-mix(in srgb, var(--gc) var(--pill-giallo), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent));
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent);   /* bordino leggero come i bottoni principali (--bordo-btn) */
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  --ombra:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);   /* ombra portata sotto + filo di luce sul bordo alto: la pillola sembra staccata dal piano */
+  box-shadow:var(--ombra);   /* niente glow da ferma: solo l'ombra che la stacca dal piano; il glow compare solo nei 3 battiti iniziali (avvisiLampi) */
+  transition:box-shadow calc(.35s * var(--slow)) ease, background calc(.35s * var(--slow)) ease, transform calc(.2s * var(--slow)) ease;
+}
+.blocco.tier{ position:relative; }
+.avvisi-pill.fluttuante{ position:absolute; top:15px; right:18px; z-index:3; transform:translateY(-2px); }   /* alzata di 2px sul piano del blocco */
+.avvisi-pill.fluttuante:hover{ transform:translateY(-3px); }
+.avvisi-pill.fluttuante:active{ transform:translateY(-1px) scale(.97); }
+.avvisi-pill svg{ flex:none; color:var(--gc); }
+.avvisi-pill:active{ transform:scale(.97); }
+/* glow leggero solo al passaggio del mouse, al tocco e quando la pillola è accesa (per i battiti iniziali vale avvisiLampi) */
+.avvisi-pill:hover, .avvisi-pill:active, .avvisi-pill.attiva{ box-shadow:0 0 14px 2px color-mix(in srgb, var(--gc) 55%, transparent), var(--ombra); }
+.avvisi-pill.attiva{ background:color-mix(in srgb, var(--gc) var(--pill-giallo-attiva), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent)); }
+.avvisi-pill:focus-visible{ outline:2px solid color-mix(in srgb, var(--text) 55%, transparent); outline-offset:3px; }
+.avvisi-pill.lampeggia{ animation:avvisiLampi calc(.4s * var(--slow)) ease-in-out 3; }
+@keyframes avvisiLampi{
+  0%, 100%{ box-shadow:0 0 0 0 transparent, var(--ombra); }
+  50%{ box-shadow:0 0 23px 6px color-mix(in srgb, var(--gc) 90%, transparent), var(--ombra); }   /* glow dei battiti: 20% più piccolo di prima (29px/7px) */
+}
+@media (prefers-reduced-motion: reduce){ .avvisi-pill.lampeggia{ animation:none; } }
+
+/* pillola premuta: le righe con una scritta gialla hanno un giallo dentro, senza glow, (una dopo l'altra), le altre diventano grigie e poco visibili */
+.azione{ position:relative; isolation:isolate; transition:opacity calc(.4s * var(--slow)) ease, filter calc(.4s * var(--slow)) ease, transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+.azione::after{
+  content:''; position:absolute; z-index:-1; inset:2px -8px; border-radius:var(--radius-sm); pointer-events:none; opacity:0; transform:scale(.985);
+  background:color-mix(in srgb, var(--prio3) var(--riga-giallo), transparent);   /* giallo dentro, dietro il testo (--riga-giallo in cima alla sezione) */
+  box-shadow:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);   /* niente glow: solo ombra portata sotto e filo di luce in alto, come la pillola (la riga sembra sospesa) */
+  transition:opacity calc(.3s * var(--slow)) ease, transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1);
+}
+.avvisi-attivi .azione.ha-avviso::after{ opacity:1; transform:none; transition-delay:calc(var(--j, 0) * 70ms * var(--slow)); }
+.avvisi-attivi .azione.ha-avviso{ opacity:1; transform:translateY(-2px); transition-delay:0s, 0s, calc(var(--j, 0) * 70ms * var(--slow)); }   /* si alza di 2px come la pillola */
+.avvisi-attivi .azione:not(.ha-avviso){ opacity:.22; filter:grayscale(1); }
+.blocco-info{ transition:opacity calc(.4s * var(--slow)) ease, filter calc(.4s * var(--slow)) ease; }
+.avvisi-attivi .blocco-info{ opacity:.3; filter:grayscale(1); }
+@media (prefers-reduced-motion: reduce){ .azione, .azione::after, .blocco-info{ transition:none; } }
+
+/* ---------- TUTTI i bottoni cliccabili «sospesi» (regola di Vale): ombra portata sotto + filo di luce in alto (--ombra-btn), alzati di 2px (--alza-btn) e bordino leggero (--bordo-btn).
+   I bottoni scelta, «Mostra i consigli» e le pillole di avviso lo hanno già (vicino a .choice-btn e .avvisi-pill). Qui: gli altri. Restano scritte e non bottoni: le scritte piccole
+   sottolineate (.link-sez, .testo-bottoni), le intestazioni a tendina (.facolt-testa, .principio-testa) e gli slider. Per togliere l'effetto basta cancellare questo blocco. ---------- */
+/* bottoni che prima erano solo un contorno: ora sono di vetro come quelli delle scelte */
+.perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma, .setup-scarica:disabled{
+  background:color-mix(in srgb, var(--surface-2) 40%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  border-color:color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
+}
+.perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma, .setup-scarica,
+.calc-btn, .fuel-chiudi, .curva-chip, .testo-invia, .wheel-btn, .wheel-glow, .pc-motore-btn, .cambia-label{
+  box-shadow:var(--ombra-btn); translate:var(--alza-btn);
+}
+.setup-conferma.da-confermare{ box-shadow:0 0 14px var(--luce, rgba(255,255,255,.25)), var(--ombra-btn); background:var(--accent); }
+.setup-scarica:not(:disabled){ border-color:color-mix(in srgb, var(--text) var(--bordo-btn), transparent); }
+.perc-btn:disabled{ box-shadow:none; }
+.wheel-btn.active-alta, .wheel-btn.active-bassa{ box-shadow:none; }   /* il bottone attivo è trasparente: la luce è quella di .wheel-glow */
+.wheel-glow{ box-shadow:0 0 0 1px var(--glow), 0 0 14px 3px color-mix(in srgb, var(--glow) 60%, transparent), var(--ombra-btn); }
+select.field.in-scheda ~ .cambia-label{ box-shadow:var(--ombra-btn); }
+@media (prefers-reduced-motion: reduce){ .perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma{ transition:none; } }

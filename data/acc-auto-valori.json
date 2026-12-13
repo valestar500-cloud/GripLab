@@ -347,8 +347,7 @@
      "osservato_max": 6,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -361,8 +360,7 @@
      "osservato_max": 18,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -438,8 +436,7 @@
      "osservato_max": 8,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -452,8 +449,7 @@
      "osservato_max": 14,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -466,8 +462,7 @@
      "osservato_max": 30,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -480,8 +475,7 @@
      "osservato_max": 60,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -737,6 +731,8 @@
      "valore_a_indice_max": 68,
      "osservato_min": 8,
      "osservato_max": 55,
+     "limite_pratico_min": 20,
+     "limite_pratico_nota": "Dalla repo ACC_Setups (10° percentile della BMW M4 GT3): la BMW tiene il range posteriore più alto delle altre anteriori. Stesso valore per l'Aston Martin (scelta di Vale).",
      "compilato": true,
      "passo": 1
     },
@@ -1403,8 +1399,7 @@
      "osservato_max": 6,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -1417,8 +1412,7 @@
      "osservato_max": 18,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -1494,8 +1488,7 @@
      "osservato_max": 0,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -1508,8 +1501,7 @@
      "osservato_max": 8,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -1522,8 +1514,7 @@
      "osservato_max": 40,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -1536,8 +1527,7 @@
      "osservato_max": 50,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -1793,6 +1783,8 @@
      "valore_a_indice_max": 72,
      "osservato_min": 14,
      "osservato_max": 60,
+     "limite_pratico_min": 15,
+     "limite_pratico_nota": "10° percentile del bumpstop range posteriore nei setup della repo ACC_Setups: sotto, quasi nessun pilota ci sta (da verificare con le prove).",
      "compilato": true,
      "passo": 1
     },
@@ -3319,6 +3311,8 @@
      "valore_a_indice_max": 60,
      "osservato_min": 5,
      "osservato_max": 60,
+     "limite_pratico_min": 20,
+     "limite_pratico_nota": "Dalla repo ACC_Setups (10° percentile della BMW M4 GT3): la BMW tiene il range posteriore più alto delle altre anteriori. Stesso valore per l'Aston Martin (scelta di Vale).",
      "compilato": true,
      "passo": 1
     },
@@ -3987,8 +3981,7 @@
      "osservato_max": 0,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -4001,8 +3994,7 @@
      "osservato_max": 0,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -4078,8 +4070,7 @@
      "osservato_max": 5,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -4092,8 +4083,7 @@
      "osservato_max": 5,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -4106,8 +4096,7 @@
      "osservato_max": 20,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -4120,8 +4109,7 @@
      "osservato_max": 0,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -4377,6 +4365,8 @@
      "valore_a_indice_max": 38,
      "osservato_min": 0,
      "osservato_max": 30,
+     "limite_pratico_min": 8,
+     "limite_pratico_nota": "10° percentile del bumpstop range posteriore nei setup della repo ACC_Setups: sotto, quasi nessun pilota ci sta (da verificare con le prove).",
      "compilato": true,
      "passo": 1
     },
@@ -4777,76 +4767,77 @@
    "affidabilita": "alta",
    "parametri": {
     "arb_ant": {
-     "indice_min": 10,
-     "indice_max": 35,
+     "indice_min": 0,
+     "indice_max": 49,
      "indici_distinti": 5,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 49,
      "osservato_min": 10,
      "osservato_max": 35,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "arb_post": {
-     "indice_min": 2,
-     "indice_max": 40,
+     "indice_min": 0,
+     "indice_max": 49,
      "indici_distinti": 3,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 49,
      "osservato_min": 2,
      "osservato_max": 40,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "molle_ant": {
-     "indice_min": 5,
-     "indice_max": 8,
+     "indice_min": 0,
+     "indice_max": 10,
      "indici_distinti": 4,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "N/m",
+     "valore_a_indice_min": 94000,
+     "valore_a_indice_max": 189000,
      "osservato_min": 5,
      "osservato_max": 8,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 9500,
+     "nota": "Vale ha scritto 9400 N/m come minimo: letto come 94000 (con 10 click il passo sarebbe 9500 N/m), da confermare"
     },
     "molle_post": {
-     "indice_min": 2,
-     "indice_max": 6,
+     "indice_min": 0,
+     "indice_max": 10,
      "indici_distinti": 3,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "N/m",
+     "valore_a_indice_min": 106000,
+     "valore_a_indice_max": 212000,
      "osservato_min": 2,
      "osservato_max": 6,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 10600
     },
     "bump_stop_ant": {
-     "indice_min": 4,
-     "indice_max": 9,
+     "indice_min": 0,
+     "indice_max": 22,
      "indici_distinti": 4,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "N",
+     "valore_a_indice_min": 300,
+     "valore_a_indice_max": 2500,
      "osservato_min": 4,
      "osservato_max": 9,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 100
     },
     "bump_stop_post": {
-     "indice_min": 2,
-     "indice_max": 7,
+     "indice_min": 0,
+     "indice_max": 22,
      "indici_distinti": 4,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "N",
+     "valore_a_indice_min": 300,
+     "valore_a_indice_max": 2500,
      "osservato_min": 2,
      "osservato_max": 7,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 100
     },
     "bump_stop_rebound_ant": {
      "indice_min": 0,
@@ -4876,27 +4867,27 @@
     },
     "bump_stop_range_ant": {
      "indice_min": 0,
-     "indice_max": 15,
+     "indice_max": 19,
      "indici_distinti": 4,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 19,
      "osservato_min": 0,
      "osservato_max": 15,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "bump_stop_range_post": {
-     "indice_min": 30,
-     "indice_max": 50,
+     "indice_min": 0,
+     "indice_max": 65,
      "indici_distinti": 2,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 65,
      "osservato_min": 30,
      "osservato_max": 50,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "brake_torque": {
      "indice_min": 0,
@@ -4912,136 +4903,136 @@
      "nota": "indice 20 = 100% (coerente con il valore osservato in tutti i setup)"
     },
     "brake_bias": {
-     "indice_min": 25,
-     "indice_max": 53,
+     "indice_min": 0,
+     "indice_max": 105,
      "indici_distinti": 4,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "%",
+     "valore_a_indice_min": 47,
+     "valore_a_indice_max": 68,
      "osservato_min": 25,
      "osservato_max": 53,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 0.2
     },
     "bump_lento_ant": {
-     "indice_min": 2,
-     "indice_max": 8,
+     "indice_min": 0,
+     "indice_max": 11,
      "indici_distinti": 4,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 2,
      "osservato_max": 8,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "bump_lento_post": {
-     "indice_min": 2,
-     "indice_max": 5,
+     "indice_min": 0,
+     "indice_max": 11,
      "indici_distinti": 2,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 2,
      "osservato_max": 5,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "bump_veloce_ant": {
-     "indice_min": 2,
-     "indice_max": 4,
+     "indice_min": 0,
+     "indice_max": 11,
      "indici_distinti": 2,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 2,
      "osservato_max": 4,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "bump_veloce_post": {
-     "indice_min": 2,
-     "indice_max": 4,
+     "indice_min": 0,
+     "indice_max": 11,
      "indici_distinti": 3,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 2,
      "osservato_max": 4,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "rebound_lento_ant": {
-     "indice_min": 7,
+     "indice_min": 0,
      "indice_max": 11,
      "indici_distinti": 2,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 7,
      "osservato_max": 11,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "rebound_lento_post": {
-     "indice_min": 5,
+     "indice_min": 0,
      "indice_max": 11,
      "indici_distinti": 3,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 5,
      "osservato_max": 11,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "rebound_veloce_ant": {
-     "indice_min": 4,
+     "indice_min": 0,
      "indice_max": 11,
      "indici_distinti": 4,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 4,
      "osservato_max": 11,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "rebound_veloce_post": {
-     "indice_min": 4,
+     "indice_min": 0,
      "indice_max": 11,
      "indici_distinti": 4,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 4,
      "osservato_max": 11,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "ride_height_ant": {
      "indice_min": 0,
-     "indice_max": 6,
+     "indice_max": 25,
      "indici_distinti": 3,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "mm",
+     "valore_a_indice_min": 55,
+     "valore_a_indice_max": 80,
      "osservato_min": 0,
      "osservato_max": 6,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "ride_height_post": {
      "indice_min": 0,
-     "indice_max": 18,
+     "indice_max": 25,
      "indici_distinti": 4,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "mm",
+     "valore_a_indice_min": 55,
+     "valore_a_indice_max": 80,
      "osservato_min": 0,
      "osservato_max": 18,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -5056,16 +5047,16 @@
      "passo": null
     },
     "ala_post": {
-     "indice_min": 7,
+     "indice_min": 0,
      "indice_max": 14,
      "indici_distinti": 4,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 14,
      "osservato_min": 7,
      "osservato_max": 14,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "brake_duct_ant": {
      "indice_min": 0,
@@ -5106,51 +5097,64 @@
     },
     "camber_ant": {
      "indice_min": 0,
-     "indice_max": 2,
+     "indice_max": 25,
      "indici_distinti": 2,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "gradi",
+     "valore_a_indice_min": -4,
+     "valore_a_indice_max": -1.5,
      "osservato_min": 0,
      "osservato_max": 2,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 0.1
     },
     "camber_post": {
      "indice_min": 0,
-     "indice_max": 0,
+     "indice_max": 25,
      "indici_distinti": 1,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "gradi",
+     "valore_a_indice_min": -3.5,
+     "valore_a_indice_max": -1,
      "osservato_min": 0,
      "osservato_max": 0,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 0.1
     },
     "toe_ant": {
-     "indice_min": 28,
-     "indice_max": 40,
+     "indice_min": 0,
+     "indice_max": 80,
      "indici_distinti": 3,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "gradi",
+     "valore_a_indice_min": -0.4,
+     "valore_a_indice_max": 0.4,
      "osservato_min": 28,
      "osservato_max": 40,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 0.01,
+     "range_utile": {
+      "valore_min": -0.2,
+      "valore_max": 0.0,
+      "click": 20,
+      "nota": "Uso reale dichiarato da Vale: davanti tra -0,2 e 0,0. Le quantità dei consigli si calcolano in percentuale di questo intervallo e non dell'intero range del parametro."
+     }
     },
     "toe_post": {
-     "indice_min": 30,
-     "indice_max": 52,
+     "indice_min": 0,
+     "indice_max": 80,
      "indici_distinti": 4,
-     "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "unita": "gradi",
+     "valore_a_indice_min": -0.4,
+     "valore_a_indice_max": 0.4,
      "osservato_min": 30,
      "osservato_max": 52,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 0.01,
+     "range_utile": {
+      "valore_min": 0.05,
+      "valore_max": 0.15,
+      "click": 10,
+      "nota": "Uso reale dichiarato da Vale: dietro tra 0,05 e 0,15."
+     },
+     "nota": "Vale ha scritto \"0.4 - +0.4\": letto come -0.4 / +0.4 come davanti, da confermare"
     },
     "caster_ant": {
      "indice_min": 46,
@@ -5162,19 +5166,20 @@
      "osservato_min": 46,
      "osservato_max": 71,
      "compilato": false,
-     "passo": null
+     "passo": null,
+     "nota": "Vale: da 5 a 20,6 gradi, 0,1 o 0,2 per click; manca il numero di click (nei setup osservati si arriva all indice 71), quindi resta non compilato"
     },
     "rapporto_sterzo": {
-     "indice_min": 3,
-     "indice_max": 5,
+     "indice_min": 0,
+     "indice_max": 7,
      "indici_distinti": 3,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 10,
+     "valore_a_indice_max": 17,
      "osservato_min": 3,
      "osservato_max": 5,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "pressione_ant": {
      "indice_min": 0,
@@ -5201,52 +5206,53 @@
      "passo": 0.1
     },
     "tc1": {
-     "indice_min": 3,
-     "indice_max": 7,
+     "indice_min": 0,
+     "indice_max": 11,
      "indici_distinti": 4,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 3,
      "osservato_max": 7,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "tc2": {
      "indice_min": 0,
-     "indice_max": 3,
+     "indice_max": 11,
      "indici_distinti": 3,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 0,
      "osservato_max": 3,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "abs": {
-     "indice_min": 3,
-     "indice_max": 4,
+     "indice_min": 0,
+     "indice_max": 11,
      "indici_distinti": 2,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 0,
+     "valore_a_indice_max": 11,
      "osservato_min": 3,
      "osservato_max": 4,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1
     },
     "mappa_motore": {
      "indice_min": 0,
-     "indice_max": 3,
+     "indice_max": 11,
      "indici_distinti": 3,
      "unita": null,
-     "valore_a_indice_min": null,
-     "valore_a_indice_max": null,
+     "valore_a_indice_min": 1,
+     "valore_a_indice_max": 12,
      "osservato_min": 0,
      "osservato_max": 3,
-     "compilato": false,
-     "passo": null
+     "compilato": true,
+     "passo": 1,
+     "nota": "indice 0 = mappa 1 (guida slipstreamracing.net: asciutto 1-4/5, bagnato dopo, pace car 9-12)"
     },
     "pastiglie_ant": {
      "indice_min": 0,
@@ -5272,7 +5278,8 @@
      "compilato": true,
      "passo": 1
     }
-   }
+   },
+   "compilata": true
   },
   "ford_mustang_gt3": {
    "auto_app": "Ford Mustang GT3",
@@ -5400,6 +5407,8 @@
      "valore_a_indice_max": 60,
      "osservato_min": 4,
      "osservato_max": 55,
+     "limite_pratico_min": 7,
+     "limite_pratico_nota": "Il 12% del range: sotto, il bumpstop range posteriore su un'auto a motore anteriore è troppo basso (indicazione di Vale, da verificare con le prove).",
      "compilato": true,
      "passo": 1
     },
@@ -7067,8 +7076,7 @@
      "osservato_max": 11,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -7081,8 +7089,7 @@
      "osservato_max": 18,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -7158,8 +7165,7 @@
      "osservato_max": 0,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -7172,8 +7178,7 @@
      "osservato_max": 0,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -7186,8 +7191,7 @@
      "osservato_max": 15,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -7200,8 +7204,7 @@
      "osservato_max": 65,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -7457,6 +7460,8 @@
      "valore_a_indice_max": 72,
      "osservato_min": 0,
      "osservato_max": 65,
+     "limite_pratico_min": 15,
+     "limite_pratico_nota": "10° percentile del bumpstop range posteriore nei setup della repo ACC_Setups: sotto, quasi nessun pilota ci sta (da verificare con le prove).",
      "compilato": true,
      "passo": 1
     },
@@ -9628,8 +9633,7 @@
      "osservato_max": 6,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -9642,8 +9646,7 @@
      "osservato_max": 18,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -9720,8 +9723,7 @@
      "osservato_max": 8,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -9734,8 +9736,7 @@
      "osservato_max": 24,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -9748,8 +9749,7 @@
      "osservato_max": 35,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -9762,8 +9762,7 @@
      "osservato_max": 50,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -10019,6 +10018,8 @@
      "valore_a_indice_max": 72,
      "osservato_min": 0,
      "osservato_max": 30,
+     "limite_pratico_min": 12,
+     "limite_pratico_nota": "10° percentile del bumpstop range posteriore nei setup della repo ACC_Setups: sotto, quasi nessun pilota ci sta (da verificare con le prove).",
      "compilato": true,
      "passo": 1
     },
@@ -11042,6 +11043,8 @@
      "valore_a_indice_max": 76,
      "osservato_min": 0,
      "osservato_max": 50,
+     "limite_pratico_min": 9,
+     "limite_pratico_nota": "Il 12% del range: sotto, il bumpstop range posteriore su un'auto a motore anteriore è troppo basso (indicazione di Vale, da verificare con le prove).",
      "compilato": true,
      "passo": 1
     },
@@ -11715,8 +11718,7 @@
      "osservato_max": 11,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -11729,8 +11731,7 @@
      "osservato_max": 18,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -11806,8 +11807,7 @@
      "osservato_max": 6,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -11820,8 +11820,7 @@
      "osservato_max": 5,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -11834,8 +11833,7 @@
      "osservato_max": 20,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -11848,8 +11846,7 @@
      "osservato_max": 10,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -12750,8 +12747,7 @@
      "osservato_max": 11,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -12764,8 +12760,7 @@
      "osservato_max": 18,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -12841,8 +12836,7 @@
      "osservato_max": 5,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -12855,8 +12849,7 @@
      "osservato_max": 13,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -12869,8 +12862,7 @@
      "osservato_max": 40,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -12883,8 +12875,7 @@
      "osservato_max": 40,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -14646,6 +14637,8 @@
      "valore_a_indice_max": 50,
      "osservato_min": 4,
      "osservato_max": 40,
+     "limite_pratico_min": 10,
+     "limite_pratico_nota": "10° percentile del bumpstop range posteriore nei setup della repo ACC_Setups: sotto, quasi nessun pilota ci sta (da verificare con le prove).",
      "compilato": true,
      "passo": 1
     },
@@ -15308,8 +15301,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -15322,8 +15314,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -15399,8 +15390,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -15413,8 +15403,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -15427,8 +15416,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -15441,8 +15429,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -15845,8 +15832,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -15859,8 +15845,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -15936,8 +15921,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -15950,8 +15934,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -15964,8 +15947,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -15978,8 +15960,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -16376,8 +16357,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -16390,8 +16370,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -16467,8 +16446,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -16481,8 +16459,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -16495,8 +16472,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -16509,8 +16485,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
@@ -16913,8 +16888,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "ride_height_post": {
      "indice_min": 0,
@@ -16927,8 +16901,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 1,
-     "passo_assunto": true,
-     "nota": "1 mm per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "1 mm per click confermato da Vale (come sulle GT3)"
     },
     "splitter_ant": {
      "indice_min": 0,
@@ -17004,8 +16977,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "camber_post": {
      "indice_min": 0,
@@ -17018,8 +16990,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.1,
-     "passo_assunto": true,
-     "nota": "passo 0,1° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,1° per click confermato da Vale (come sulle GT3)"
     },
     "toe_ant": {
      "indice_min": 0,
@@ -17032,8 +17003,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "toe_post": {
      "indice_min": 0,
@@ -17046,8 +17016,7 @@
      "osservato_max": null,
      "compilato": true,
      "passo": 0.01,
-     "passo_assunto": true,
-     "nota": "passo 0,01° per click assunto (come sulle GT3), non dichiarato da Vale"
+     "nota": "passo 0,01° per click confermato da Vale (come sulle GT3)"
     },
     "caster_ant": {
      "indice_min": 0,
