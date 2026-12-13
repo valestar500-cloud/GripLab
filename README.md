@@ -2,7 +2,7 @@
 
 **Assistente per il setup di Assetto Corsa Competizione (ACC).** Dici cosa fa l'auto (sottosterzo, sovrasterzo, instabilità…), in quale fase della guida, su quale pista e con quale auto: GripLab ti dà le modifiche di setup **in ordine di priorità**, con la quantità consigliata, invece delle solite liste statiche "se sottosterza, fai X". Se gli dici anche i valori che hai in gioco, i consigli diventano "da 5 a 3 click" e ti avvisa quando un valore è già al limite.
 
-**Demo online:** https://valestar500-cloud.github.io/ACC_Setup_Assistant/ (l'interfaccia è in italiano)
+**Demo online:** https://valestar500-cloud.github.io/GripLab/ (l'interfaccia è in italiano)
 
 ![GripLab su desktop: scelte a sinistra, consigli per priorità a destra](docs/screenshot-desktop.jpg)
 
