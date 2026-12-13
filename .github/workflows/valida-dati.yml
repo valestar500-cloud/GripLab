@@ -1,0 +1,15 @@
+# Controlla i dati (JSON, riferimenti incrociati, immagini citate) a ogni push e pull request.
+# In locale: python tools/valida_dati.py
+name: Valida i dati
+on:
+  push:
+  pull_request:
+jobs:
+  valida:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/valida_dati.py

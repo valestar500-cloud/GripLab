@@ -43,12 +43,12 @@ const PREFERENZE = [
 ];
 // Livello di pilota: slider a 4 posizioni sopra lo stile di guida. Decide QUANTI parametri compaiono nei consigli di sotto e sovrasterzo in curva
 // (gruppi in `profilo_stile.livelli_professionismo` del JSON: ogni livello include i precedenti); negli altri problemi si vedono sempre tutti.
-// Colori: quelli della chat (azzurro, indaco, viola, magenta), niente rosso/arancio/giallo. Nomi da confermare con Vale.
+// Colori: gradiente azzurro → verde → arancione → rosso (richiesta di Vale; eccezione al divieto di rosso/arancione come per lo stile di guida; il binario è in CSS, `.stile-livello .stile-binario`). Nomi da confermare con Vale.
 const LIVELLI_PILOTA = [
-  { id:'principiante',   label:'Principiante',   colore:'#3dd6f5', desc:'Solo i parametri principali: ala, altezze, barre antirollio e molle.' },
-  { id:'dilettante',     label:'Dilettante',     colore:'#7b82f5', desc:'In più freni (ripartizione, ABS) e precarico del differenziale.' },
-  { id:'esperto',        label:'Esperto',        colore:'#a063f3', desc:'In più ammortizzatori e bumpstop.' },
-  { id:'professionista', label:'Professionista', colore:'#cc66de', desc:'Tutti i parametri, anche toe, caster, camber e splitter.' }
+  { id:'principiante',   label:'Principiante',   colore:'var(--prio4)', desc:'Solo i parametri principali: ala, altezze, barre antirollio e molle.' },
+  { id:'dilettante',     label:'Dilettante',     colore:'var(--ok)',    desc:'In più freni (ripartizione, ABS) e precarico del differenziale.' },
+  { id:'esperto',        label:'Esperto',        colore:'var(--prio2)', desc:'In più ammortizzatori e bumpstop.' },
+  { id:'professionista', label:'Professionista', colore:'var(--prio1)', desc:'Tutti i parametri, anche toe, caster, camber e splitter.' }
 ];
 const VELOCITA_CURVA = [
   // `sub` = seconda riga del bottone (la fascia di velocità), senza parentesi
@@ -273,7 +273,7 @@ const CONDIZIONI = [
   { id:'slick', label:'Asciutto', cls:'tipo-btn tipo-slick', glow:'#FFC83D' },
   { id:'wet',   label:'Bagnato',  cls:'tipo-btn tipo-wet',   glow:'#4FB4F2' }
 ];
-const SFONDI_CONDIZIONI = { slick:'assets/sfondi gomme/Asciutto.jpg', wet:'assets/sfondi gomme/Bagnato.jpg' };
+const SFONDI_CONDIZIONI = { slick:'assets/sfondi-gomme/Asciutto.jpg', wet:'assets/sfondi-gomme/Bagnato.jpg' };
 // La descrizione sotto ai bottoni sta chiusa: si apre a tendina (dal bottone scelto) solo con l'iconcina «i» di Asciutto/Bagnato.
 // Quando si sceglie una condizione l'iconcina fa un piccolo ingrandimento per far capire che c'è altro da leggere.
 let condizioniInfoAperta = false;
@@ -435,8 +435,8 @@ function renderWheelGrid(){
 // vicine e quanto mescolarli, `--n` = numero di intervalli, `--k` = intensità del bagliore).
 // Dietro la pillola c'è un bagliore di luce del colore della posizione, fisso: niente animazione (fumo e «gonfiarsi» del bagliore sono stati provati e
 // scartati da Vale: «brutta»).
-// cfg: { boxId, pistaId, opzioni:[{label, colore, desc}], indice:()=>posizione attuale, intensita:v=>0-1, scelta:i=>applica la scelta }
-const STILE_W = 42, STILE_H = 26, STILE_R = STILE_W / 2;   // pallino a pillola (come il cursore degli slider del setup, ma più piatto); il binario lascia mezza pillola ai lati
+// cfg: { boxId, pistaId, opzioni:[{label, colore, desc}], indice:()=>posizione attuale, intensita:v=>0-1, dimensione?:v=>moltiplicatore della larghezza del bagliore (1 = normale), scelta:i=>applica la scelta }
+const STILE_W = 42, STILE_R = STILE_W / 2;   // pallino a pillola (come il cursore degli slider del setup, ma più piatto); il binario lascia mezza pillola ai lati
 const stileRidotto = ()=> window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function creaSliderPillola(cfg){
   const op = cfg.opzioni, N = op.length - 1;
@@ -453,6 +453,7 @@ function creaSliderPillola(cfg){
     box.style.setProperty('--t', ((v - i) * 100).toFixed(1) + '%');
     box.style.setProperty('--v', v.toFixed(4));
     box.style.setProperty('--k', cfg.intensita(v).toFixed(3));
+    if(cfg.dimensione) box.style.setProperty('--ka', cfg.dimensione(v).toFixed(3));
   }
   function passo(t){
     const dt = Math.min(.032, ((t - S.ultimo) / 1000) || .016); S.ultimo = t;
@@ -533,12 +534,16 @@ const sliderStile = creaSliderPillola({
   boxId:'stile-slider', pistaId:'stile-pista', opzioni:PREFERENZE,
   indice:()=>{ const i = PREFERENZE.findIndex(p=>p.id===state.preferenza); return i < 0 ? 2 : i; },
   intensita:v=> Math.min(1, Math.abs(v - 2) / 2),   // tenue sul neutro, piena agli estremi
+  dimensione:v=>{ const G = [.6, .6, .6, .6], i = Math.min(G.length - 2, Math.max(0, Math.floor(v))); return G[i] + (G[i + 1] - G[i]) * (v - i); },
   scelta:i=>{ if(PREFERENZE[i].id === state.preferenza) return; state.preferenza = PREFERENZE[i].id; saveState(); render(); }
 });
 const sliderLivello = creaSliderPillola({
   boxId:'livello-slider', pistaId:'livello-pista', opzioni:LIVELLI_PILOTA,
   indice:()=>{ const i = LIVELLI_PILOTA.findIndex(p=>p.id===state.livello); return i < 0 ? LIVELLI_PILOTA.length - 1 : i; },
-  intensita:v=> .3 + .7 * Math.min(1, v / (LIVELLI_PILOTA.length - 1)),   // cresce con il livello
+  // intensità del bagliore per livello (0-1), valori messi da Vale (il bagliore è debole fino a Esperto e pieno su Professionista)
+  intensita:v=>{ const G = [1, 1, 1, 1], i = Math.min(G.length - 2, Math.max(0, Math.floor(v))); return G[i] + (G[i + 1] - G[i]) * (v - i); },
+  // larghezza del bagliore (moltiplica i 26px/22px in più attorno alla pillola): Dilettante più stretto (era troppo largo), gli altri livelli come prima
+  dimensione:v=>{ const G = [.6, .6, .6, .6], i = Math.min(G.length - 2, Math.max(0, Math.floor(v))); return G[i] + (G[i + 1] - G[i]) * (v - i); },
   scelta:i=>{ if(LIVELLI_PILOTA[i].id === state.livello) return; state.livello = LIVELLI_PILOTA[i].id; saveState(); render(); }
 });
 function renderPreferenzaChoices(){ sliderStile.render(); sliderLivello.render(); }
@@ -659,38 +664,38 @@ function mostraLogoMarca(box, nomeAuto){
 // Auto con una vista personalizzata (stessa scheda delle piste): [regex sul nome dell'auto, { sfondo, bandiera, scuro? }].
 // Il logo è quello di LOGHI_MARCHE, mostrato in bianco al posto del tracciato.
 const INTERFACCE_AUTO = [
-  [/^Audi R8 LMS GT2/i, { sfondo:'assets/macchine/audi/audi r8 gt2.webp', scuro:0.15, bandiera:'assets/bandiere/germania.svg' }],   // prima del caso generale: la GT2 ha la sua foto
-  [/^Audi R8 LMS GT4/i, { sfondo:'assets/macchine/audi/audi r8 gt4.jpg', scuro:0.15, posizione:'60% center', bandiera:'assets/bandiere/germania.svg' }],
+  [/^Audi R8 LMS GT2/i, { sfondo:'assets/macchine/audi/audi-r8-gt2.webp', scuro:0.15, bandiera:'assets/bandiere/germania.svg' }],   // prima del caso generale: la GT2 ha la sua foto
+  [/^Audi R8 LMS GT4/i, { sfondo:'assets/macchine/audi/audi-r8-gt4.jpg', scuro:0.15, posizione:'60% center', bandiera:'assets/bandiere/germania.svg' }],
   [/^Audi/i, { sfondo:'assets/macchine/audi/sfondo.jpg', scuro:0.25, bandiera:'assets/bandiere/germania.svg' }],
-  [/^KTM X-Bow GT2/i, { sfondo:'assets/macchine/KTM/ktm x bow gt2.webp', scuro:0.15,zoom:160, posizione:'25% center', bandiera:'assets/bandiere/austria.webp' }],
-  [/^Maserati GT2/i, { sfondo:'assets/macchine/maserati/maserati gt2.jpg', scuro:0.15, zoom:160, posizione:'75% center', bandiera:['#009246', '#ffffff', '#ce2b37'] }],
-  [/^Alpine/i, { sfondo:'assets/macchine/alpine/alpine gt4.jpg', scuro:0.1, posizione:'25% center', zoom:160, bandiera:'assets/bandiere/francia.webp' }],
-  [/^Chevrolet/i, { sfondo:'assets/macchine/chevrolet/chevrolet camaro gt4.jpg', scuro:0, bandiera:'assets/bandiere/usa.webp' }],
-  [/^Ginetta/i, { sfondo:'assets/macchine/Ginetta/ginetta g55 gt4.jpg', scuro:0.1, zoom:220, posizione:'35% 70%', bandiera:'assets/bandiere/regno-unito.svg' }],
-  [/^KTM X-Bow GT4/i, { sfondo:'assets/macchine/KTM/ktm x bow gt4.jpg', scuro:0.1, zoom:190, posizione:'58% 37%', bandiera:'assets/bandiere/austria.webp' }],
-  [/^Maserati GranTurismo/i, { sfondo:'assets/macchine/maserati/maserati gt4.webp', scuro:0.2, posizione:'center 67%', bandiera:['#009246', '#ffffff', '#ce2b37'] }],
-  [/^McLaren 570S/i, { sfondo:'assets/macchine/mclaren/mclaren gt4.jpg', scuro:0.1, zoom:235, posizione:'49% 58%', bandiera:'assets/bandiere/regno-unito.svg' }],
-  [/^Mercedes-AMG GT4/i, { sfondo:'assets/macchine/mercedes/mercedes gt4.jpg', scuro:0.1,  zoom:175, posizione:'36% 55%', bandiera:'assets/bandiere/germania.svg' }],
-  [/^Porsche 718/i, { sfondo:'assets/macchine/porsche/porsche cayman gt4.jpg', scuro:0.1, zoom:180, posizione:'25% 0%', bandiera:'assets/bandiere/germania.svg' }],
-  [/^Aston Martin.*GT4/i, { sfondo:'assets/macchine/aston-martin/aston martin gt4.webp', scuro:0.1, posizione:'8% center', bandiera:'assets/bandiere/regno-unito.svg' }],
+  [/^KTM X-Bow GT2/i, { sfondo:'assets/macchine/KTM/ktm-x-bow-gt2.webp', scuro:0.15,zoom:160, posizione:'25% center', bandiera:'assets/bandiere/austria.webp' }],
+  [/^Maserati GT2/i, { sfondo:'assets/macchine/maserati/maserati-gt2.jpg', scuro:0.15, zoom:160, posizione:'75% center', bandiera:['#009246', '#ffffff', '#ce2b37'] }],
+  [/^Alpine/i, { sfondo:'assets/macchine/alpine/alpine-gt4.jpg', scuro:0.1, posizione:'25% center', zoom:160, bandiera:'assets/bandiere/francia.webp' }],
+  [/^Chevrolet/i, { sfondo:'assets/macchine/chevrolet/chevrolet-camaro-gt4.jpg', scuro:0, bandiera:'assets/bandiere/usa.webp' }],
+  [/^Ginetta/i, { sfondo:'assets/macchine/Ginetta/ginetta-g55-gt4.jpg', scuro:0.1, zoom:220, posizione:'35% 70%', bandiera:'assets/bandiere/regno-unito.svg' }],
+  [/^KTM X-Bow GT4/i, { sfondo:'assets/macchine/KTM/ktm-x-bow-gt4.jpg', scuro:0.1, zoom:190, posizione:'58% 37%', bandiera:'assets/bandiere/austria.webp' }],
+  [/^Maserati GranTurismo/i, { sfondo:'assets/macchine/maserati/maserati-gt4.webp', scuro:0.2, posizione:'center 67%', bandiera:['#009246', '#ffffff', '#ce2b37'] }],
+  [/^McLaren 570S/i, { sfondo:'assets/macchine/mclaren/mclaren-gt4.jpg', scuro:0.1, zoom:235, posizione:'49% 58%', bandiera:'assets/bandiere/regno-unito.svg' }],
+  [/^Mercedes-AMG GT4/i, { sfondo:'assets/macchine/mercedes/mercedes-gt4.jpg', scuro:0.1,  zoom:175, posizione:'36% 55%', bandiera:'assets/bandiere/germania.svg' }],
+  [/^Porsche 718/i, { sfondo:'assets/macchine/porsche/porsche-cayman-gt4.jpg', scuro:0.1, zoom:180, posizione:'25% 0%', bandiera:'assets/bandiere/germania.svg' }],
+  [/^Aston Martin.*GT4/i, { sfondo:'assets/macchine/aston-martin/aston-martin-gt4.webp', scuro:0.1, posizione:'8% center', bandiera:'assets/bandiere/regno-unito.svg' }],
   [/^Aston Martin/i, { sfondo:'assets/macchine/aston-martin/sfondo.jpg', scuro:0.1, zoom:220, posizione:'64% center', bandiera:'assets/bandiere/regno-unito.svg' }],
   [/^Bentley/i, { sfondo:'assets/macchine/bentley/sfondo.jpg', scuro:0.1, bandiera:'assets/bandiere/regno-unito.svg' }],
-  [/^BMW M4 GT4/i, { sfondo:'assets/macchine/bmw/bmw gt4.jpg', scuro:0.15, zoom:225, posizione:'30% 62%', bandiera:'assets/bandiere/germania.svg' }],   // l'auto è piccola nella foto: zoom e inquadratura sull'auto
+  [/^BMW M4 GT4/i, { sfondo:'assets/macchine/bmw/bmw-gt4.jpg', scuro:0.15, zoom:225, posizione:'30% 62%', bandiera:'assets/bandiere/germania.svg' }],   // l'auto è piccola nella foto: zoom e inquadratura sull'auto
   [/^BMW/i, { sfondo:'assets/macchine/bmw/sfondo.jpg', scuro:0.25, bandiera:'assets/bandiere/germania.svg' }],               // la M4 GT3 ha la sua foto (la GT4 ha la regola sopra)
   [/^Ferrari 488/i, { sfondo:'assets/macchine/ferrari/sfondo-488.jpg', scuro:0.15, posizione:'45% center',bandiera:['#009246', '#ffffff', '#ce2b37'] }],
   [/^Ferrari 296/i, { sfondo:'assets/macchine/ferrari/sfondo-296.jpg', posizione:'50% center', bandiera:['#009246', '#ffffff', '#ce2b37'] }],
-  [/^Lexus/i, { sfondo:'assets/macchine/Lexus/lexus gt3.jpg', scuro:0.12, posizione:'30% center', zoom:200, bandiera:'assets/bandiere/giappone.svg' }],   // auto bianca su fondo scuro: velo leggero
+  [/^Lexus/i, { sfondo:'assets/macchine/Lexus/lexus-gt3.jpg', scuro:0.12, posizione:'30% center', zoom:200, bandiera:'assets/bandiere/giappone.svg' }],   // auto bianca su fondo scuro: velo leggero
   [/^Honda/i, { sfondo:'assets/macchine/honda/sfondo.jpg', scuro:0.15, bandiera:'assets/bandiere/giappone.svg' }],
   [/^Lamborghini Hurac[aá]n GT3/i, { sfondo:'assets/macchine/lamborghini/sfondo.jpg', posizione:'55% center', bandiera:['#009246', '#ffffff', '#ce2b37'] }],   // la Super Trofeo EVO2 (GT2) resta con la scheda semplice
   [/^McLaren 650S/i, { sfondo:'assets/macchine/mclaren/sfondo-650s.jpg', scuro:0.15, bandiera:'assets/bandiere/regno-unito.svg' }],
-  [/^McLaren 720S/i, { sfondo:'assets/macchine/mclaren/mclaren 720s gt3.jpg', scuro:0.15, posizione:'10% center', bandiera:'assets/bandiere/regno-unito.svg' }],
+  [/^McLaren 720S/i, { sfondo:'assets/macchine/mclaren/mclaren-720s-gt3.jpg', scuro:0.15, posizione:'10% center', bandiera:'assets/bandiere/regno-unito.svg' }],
   [/^Ford Mustang/i, { sfondo:'assets/macchine/mustang/sfondo.jpg', scuro:0.05, bandiera:'assets/bandiere/usa.webp' }],
   [/^Porsche 911/i, { sfondo:'assets/macchine/porsche/sfondo.jpg', scuro:0.1, bandiera:'assets/bandiere/germania.svg' }],         
-  [/^Porsche 935/i, { sfondo:'assets/macchine/porsche/porsche 935 gt2.webp', scuro:0.05, zoom:180, posizione:'5% center',bandiera:'assets/bandiere/germania.svg' }],     // foto chiara e piccola (710×400): velo alto
-  [/^Porsche 991/i, { sfondo:'assets/macchine/porsche/porsche 991 gt2.jpg', scuro:0, posizione:'20% center',bandiera:'assets/bandiere/germania.svg' }],
+  [/^Porsche 935/i, { sfondo:'assets/macchine/porsche/porsche-935-gt2.webp', scuro:0.05, zoom:180, posizione:'5% center',bandiera:'assets/bandiere/germania.svg' }],     // foto chiara e piccola (710×400): velo alto
+  [/^Porsche 991/i, { sfondo:'assets/macchine/porsche/porsche-991-gt2.jpg', scuro:0, posizione:'20% center',bandiera:'assets/bandiere/germania.svg' }],
   [/^Nissan/i, { sfondo:'assets/macchine/nissan/sfondo.jpg', scuro:0.25, posizione:'27% 80%',bandiera:'assets/bandiere/giappone.svg' }],                 // foto molto chiara: velo alto
-  [/^Mercedes-AMG GT3/i, { sfondo:'assets/macchine/mercedes/mercedes gt3.jpg', scuro:0.1, zoom:150, posizione:'62% 70%', bandiera:'assets/bandiere/germania.svg' }],
-  [/^Mercedes-AMG GT2/i, { sfondo:'assets/macchine/mercedes/mercedes gt2.jpg', scuro:0.15, zoom:165, posizione:'25% center', bandiera:'assets/bandiere/germania.svg' }]
+  [/^Mercedes-AMG GT3/i, { sfondo:'assets/macchine/mercedes/mercedes-gt3.jpg', scuro:0.1, zoom:150, posizione:'62% 70%', bandiera:'assets/bandiere/germania.svg' }],
+  [/^Mercedes-AMG GT2/i, { sfondo:'assets/macchine/mercedes/mercedes-gt2.jpg', scuro:0.15, zoom:165, posizione:'25% center', bandiera:'assets/bandiere/germania.svg' }]
 ];
 
 // Simbolo del motore (colore = quello del testo) al posto della scritta "aspirazione" nella scheda dell'auto.
@@ -1235,10 +1240,6 @@ function getBaseAzioni(){
     return { azioni: filtra(caso.azioni), sintomo:null, prioritaParametri: caso.priorita_parametri || null,
              tecnicaGuida: caso.tecnica_guida || null, spiegazione: caso.spiegazione || null };
   }
-  if(def.curveLente){
-    const cl = DATA.curve_lente[def.curveLente];
-    return { azioni: filtra(cl.azioni), sintomo:null, prioritaParametri: cl.priorita_parametri || null };
-  }
   const faseObj = DATA.fasi_curva.find(f=>f.fase===state.fase);
   if(!faseObj) return { azioni:[], sintomo:def.sintomo };
   const probObj = faseObj.problemi.find(p=>p.sintomo===def.sintomo);
@@ -1579,12 +1580,37 @@ function setupAttuale(par){
   const v = set ? set[par] : undefined;
   return (v === undefined || v === null || isNaN(Number(v))) ? null : Number(v);
 }
-function salvaSetupValore(par, idx){
+// state.partenza["<auto>|<pista>"][parametro] = valore di partenza CONFERMATO (serve alla regola del 30% e alla domanda «vuoi considerarlo nel report?»).
+// Un valore messo a mano su uno slider non impostato non è ancora la partenza: lo diventa solo con «Conferma i valori» (`confermaPartenze`) o con il caricamento di un file.
+// modo: 'partenza' = il valore è la partenza (file); 'slider' = movimento di uno slider, la partenza non si tocca; senza modo (bottoni dei consigli) se manca
+// si prende il valore che c'era prima di questa modifica.
+function salvaSetupValore(par, idx, modo){
   const k = chiaveSetup();
+  const prima = setupAttuale(par);
   if(!state.setups) state.setups = {};
   if(!state.setups[k]) state.setups[k] = {};
   state.setups[k][par] = idx;
+  if(modo !== 'slider'){
+    if(!state.partenza) state.partenza = {};
+    if(!state.partenza[k]) state.partenza[k] = {};
+    if(modo === 'partenza') state.partenza[k][par] = idx;
+    else if(state.partenza[k][par] === undefined && prima !== null) state.partenza[k][par] = prima;
+  }
   saveState();
+}
+// «Conferma i valori»: i valori messi finora diventano i valori di partenza (quelli già confermati restano com'erano)
+function confermaPartenze(){
+  const k = chiaveSetup(), set = state.setups && state.setups[k];
+  if(!set) return;
+  if(!state.partenza) state.partenza = {};
+  if(!state.partenza[k]) state.partenza[k] = {};
+  Object.keys(set).forEach(par => { if(state.partenza[k][par] === undefined) state.partenza[k][par] = set[par]; });
+  saveState();
+}
+function partenzaSetup(par){
+  const p = state.partenza && state.partenza[chiaveSetup()];
+  const v = p ? p[par] : undefined;
+  return (v === undefined || v === null || isNaN(Number(v))) ? null : Number(v);
 }
 function valoreAIndice(p, idx){
   const n = p.indice_max - p.indice_min;
@@ -1720,7 +1746,8 @@ function noteValoriPista(a){
   return note;
 }
 // Click del consiglio: con il valore attuale noto diventa un bottone che porta lo slider a quel valore
-function htmlQuantita(cls, testo, m){
+function htmlQuantita(cls, testo, m, pref){
+  if(pref) cls += ' perc-pref';   // quantità spostata dalla preferenza di guida (ha accanto il vecchio valore barrato): colore dello stile scelto
   if(m && !m.bloccato){
     return '<button type="button" class="perc-btn '+cls+'" data-par="'+m.par+'" data-nuovo="'+m.nuovo+'" title="Applica al tuo setup">'+testo+'</button>';
   }
@@ -1786,7 +1813,7 @@ function aggiornaSliderSetup(par){
   if(!sl || v === null) return;
   sl.value = v;
   const riga = sl.closest('.setup-riga');
-  if(riga){ riga.classList.remove('vuoto'); if(riga._aggiorna) riga._aggiorna(); }
+  if(riga){ riga.classList.remove('vuoto'); if(riga._aggiorna) riga._aggiorna(); if(riga._setFermo) riga._setFermo(v); }
   aggiornaToggleSetup();
 }
 // Dopo "Conferma i valori" le righe che prima non c'erano (note, bottoni, consigli) si aprono con un'animazione a discesa.
@@ -1876,9 +1903,19 @@ function renderPannelloSetup(azioni){
     const val = el('span', 'setup-valore');
     const aggiorna = ()=>{ val.textContent = riga.classList.contains('vuoto') ? 'non impostato' : etichettaSlider(q, Number(slider.value)); };
     riga._aggiorna = aggiorna;
+    // valore a cui lo slider era fermo l'ultima volta (null = non impostato): serve per «Annulla» e per sapere da dove parte una modifica
+    let fermo = salvato;
+    riga._setFermo = v => { fermo = v; };
+    slider.addEventListener('change', ()=>{
+      const nuovo = Number(slider.value);
+      // finché il valore non è stato confermato con «Conferma i valori» (o letto da un file) è provvisorio: si può ritoccare senza domande
+      if(fermo === null || partenzaSetup(par) === null){ fermo = nuovo; return; }
+      if(nuovo === fermo) return;
+      chiediReport({ par, prima:fermo, nuovo, riga, slider, aggiorna, setFermo:v => { fermo = v; } });
+    });
     slider.addEventListener('input', ()=>{
       riga.classList.remove('vuoto');
-      salvaSetupValore(par, Number(slider.value));
+      salvaSetupValore(par, Number(slider.value), 'slider');
       aggiorna();
       aggiornaToggleSetup();
       aggiornaScarico();
@@ -1891,6 +1928,7 @@ function renderPannelloSetup(azioni){
   const conferma = el('button', 'setup-conferma', 'Consigli aggiornati con i tuoi valori');
   conferma.type = 'button'; conferma.id = 'setup-conferma'; conferma.disabled = true;
   conferma.addEventListener('click', ()=>{
+    confermaPartenze();
     const content = document.getElementById('results-content');
     const prima = firmeRisultati(content);
     renderResults();
@@ -1907,6 +1945,7 @@ function renderPannelloSetup(azioni){
   reset.addEventListener('click', ()=>{
     if(state.setups) delete state.setups[chiave];
     if(state.registro) delete state.registro[chiave];
+    if(state.partenza) delete state.partenza[chiave];
     saveState();
     box.dataset.sig = '';
     renderResults();
@@ -1937,6 +1976,7 @@ function leggiCampoSetup(d, def){
 // Scrive nello stato i valori letti dal file per l'auto e la pista correnti (indici di click, come gli slider)
 function scriviSetupAcc(d, voce){
   if(state.registro) delete state.registro[chiaveSetup()];   // nuovi valori di partenza: il report ricomincia
+  if(state.partenza) delete state.partenza[chiaveSetup()];
   const campi = VALORI_AUTO.meta.campi_setup_acc;
   let n = 0, fuori = 0;
   Object.keys(campi).forEach(par=>{
@@ -1946,7 +1986,7 @@ function scriviSetupAcc(d, voce){
     const v = leggiCampoSetup(d, campi[par]);
     if(v === null) return;
     if(v < q.indice_min || v > q.indice_max){ fuori++; return; }
-    salvaSetupValore(par, v); aggiornaSliderSetup(par); n++;
+    salvaSetupValore(par, v, 'partenza'); aggiornaSliderSetup(par); n++;
   });
   setupOriginale = { d, chiave:chiaveSetup(), auto:voce.auto_app, nome:nomeFileSetup };
   return { n, fuori };
@@ -2158,9 +2198,11 @@ function applicaConsiglio(btn){
   const card = btn.closest('.azione');
   const chiave = card ? card.dataset.chiave : null;
   btn.disabled = true;
-  registraModifica(par, setupAttuale(par), nuovo);
+  const prima = setupAttuale(par);
+  registraModifica(par, prima, nuovo);
   salvaSetupValore(par, nuovo);
   aggiornaSliderSetup(par);
+  { const sl = document.getElementById('setup-' + par); controllaSpostamento(par, prima, nuovo, sl ? sl.closest('.setup-riga') : null); }   // regola del 30% anche con i bottoni dei consigli
   let fatto = false;
   const fine = ()=>{ if(fatto) return; fatto = true; if(chiave) seguiti.add(chiave); renderResults(); };
   if(!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ fine(); return; }
@@ -2172,6 +2214,100 @@ function applicaConsiglio(btn){
   ], { duration:420 * SLOW, easing:'ease', fill:'forwards' });
   anim.onfinish = fine;
   setTimeout(fine, 420 * SLOW + 100);   // rete di sicurezza se l'evento di fine animazione non arriva (scheda in secondo piano)
+}
+// ---- Modifiche a mano degli slider del setup: «vuoi considerare questo nel report?» e regola dello spostamento ----
+// Al rilascio di uno slider già impostato compare una pillola in alto con Sì (la modifica entra nel report, come quelle dei bottoni dei consigli), No (il valore
+// nuovo resta ma non si registra) e Annulla (lo slider torna a com'era prima di quella modifica). Poi, se il valore si è spostato dal valore di partenza di almeno
+// SOGLIA_SPOSTAMENTO del range (e più di prima), compare per 5 secondi una pillola gialla che suggerisce le leve alternative (i parametri di priorità 1 e 2 dei consigli)
+// e mette in luce di giallo la riga del valore preso in considerazione. Un valore non ancora confermato (messo a mano e non ancora passato da «Conferma i valori») si può ritoccare senza domande.
+const SOGLIA_SPOSTAMENTO = 0.30;   // prova di Vale: percentuale del range; da affinare
+const DURATA_PILLOLA_ALTERNATIVE = 5000;   // ms
+let consigliP12 = [];
+let domandaReport = null;
+function creaPillolaTop(id, testoHtml, bottoni){
+  const vecchia = document.getElementById(id); if(vecchia) vecchia.remove();
+  const wrap = el('div', 'avviso-setup-wrap'); wrap.id = id;
+  const pill = el('div', 'avviso-setup'); pill.setAttribute('role', 'alert');
+  const ico = el('span', 'avviso-ico'); ico.innerHTML = SVG_AVVISO;
+  const testi = el('div', 'avviso-testi'); testi.innerHTML = testoHtml;
+  pill.appendChild(ico); pill.appendChild(testi);
+  if(bottoni && bottoni.length){
+    const az = el('div', 'avviso-azioni');
+    bottoni.forEach(b => { const x = el('button', b.primario ? 'avviso-ok' : 'avviso-sec', b.testo); x.type = 'button'; x.addEventListener('click', b.azione); az.appendChild(x); });
+    pill.appendChild(az);
+  }
+  wrap.appendChild(pill); document.body.appendChild(wrap);
+  if(!stileRidotto() && pill.animate){
+    pill.animate([{ transform:'translateY(-28px) scale(.92)', opacity:0 }, { transform:'translateY(0) scale(1)', opacity:1 }], { duration:560 * SLOW, easing:'cubic-bezier(.32,.72,0,1)' });
+  }
+  return wrap;
+}
+function togliPillolaTop(wrap, subito){
+  if(!wrap || wrap.dataset.chiuso) return;
+  wrap.dataset.chiuso = '1';
+  const pill = wrap.querySelector('.avviso-setup');
+  if(subito || stileRidotto() || !pill || !pill.animate){ wrap.remove(); return; }
+  const anim = pill.animate([{ transform:'translateY(0) scale(1)', opacity:1 }, { transform:'translateY(-18px) scale(.96)', opacity:0 }], { duration:300 * SLOW, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
+  anim.onfinish = ()=> wrap.remove();
+  setTimeout(()=> wrap.remove(), 300 * SLOW + 400);
+}
+function chiediReport(ctx){
+  let prima = ctx.prima;
+  if(domandaReport){
+    if(domandaReport.par === ctx.par) prima = domandaReport.prima;   // stesso parametro mosso di nuovo prima di rispondere: «Annulla» torna al valore di prima di tutto
+    domandaReport.chiudi('no', true);
+  }
+  const { par, nuovo, slider, riga, aggiorna, setFermo } = ctx;
+  const auto = getValoriAuto(), q = auto && auto.parametri[par];
+  if(!q) return;
+  const html = '<p>Vuoi considerare questa modifica nel report?</p><p><b>' + escapeHtml(nomeParametro(par)) + '</b>: da ' + escapeHtml(etichettaSlider(q, prima)) + ' a ' + escapeHtml(etichettaSlider(q, nuovo)) + '</p>';
+  let chiusa = false, wrap = null;
+  const chiudi = (esito, silenzioso)=>{
+    if(chiusa) return; chiusa = true;
+    if(domandaReport && domandaReport.wrap === wrap) domandaReport = null;
+    togliPillolaTop(wrap, silenzioso);
+    if(esito === 'annulla'){
+      slider.value = prima; salvaSetupValore(par, prima, 'slider'); aggiorna(); setFermo(prima);
+      aggiornaToggleSetup(); aggiornaScarico();
+      return;
+    }
+    if(esito === 'si') registraModifica(par, prima, nuovo);
+    setFermo(nuovo);
+    if(!silenzioso) controllaSpostamento(par, prima, nuovo, riga);
+  };
+  wrap = creaPillolaTop('domanda-report-wrap', html, [
+    { testo:'Sì', primario:true, azione:()=>chiudi('si') },
+    { testo:'No', azione:()=>chiudi('no') },
+    { testo:'Annulla', azione:()=>chiudi('annulla') }
+  ]);
+  domandaReport = { par, prima, wrap, chiudi };
+}
+function controllaSpostamento(par, prima, nuovo, riga){
+  const auto = getValoriAuto(), q = auto && auto.parametri[par], base = partenzaSetup(par);
+  if(!q || base === null) return;
+  const range = q.indice_max - q.indice_min;
+  if(!(range > 0)) return;
+  const dopo = Math.abs(nuovo - base) / range, ora = Math.abs(prima - base) / range;
+  if(dopo + 1e-9 < SOGLIA_SPOSTAMENTO || dopo <= ora + 1e-9) return;
+  const alt = consigliP12.filter(p => p !== par);
+  if(!alt.length) return;
+  const proposte = alt.slice(0, 4);
+  const nomi = proposte.map(p => '<b>' + escapeHtml(nomeParametro(p)) + '</b>').join(', ');
+  const html = '<p>Hai spostato <b>' + escapeHtml(nomeParametro(par)) + '</b> del ' + Math.round(dopo * 100) + '% del range rispetto al valore di partenza.</p><p>Per non scompensare l\'auto, prova anche con: ' + nomi + '.</p>';
+  const wrap = creaPillolaTop('alternative-wrap', html, null);
+  // si mettono in luce di giallo gli ALTRI parametri consigliati (la loro riga nei consigli e il loro slider nel setup), non quello spostato di troppo
+  clearTimeout(timerAlternative);
+  altEvidenziate = proposte;
+  evidenziaAlternative();
+  timerAlternative = setTimeout(()=>{ altEvidenziate = []; evidenziaAlternative(); togliPillolaTop(wrap); }, DURATA_PILLOLA_ALTERNATIVE);
+}
+let altEvidenziate = [], timerAlternative = 0;
+function evidenziaAlternative(){
+  document.querySelectorAll('.in-giallo').forEach(e => { const par = e.classList.contains('setup-riga') ? (e.querySelector('input[type=range]') || {id:''}).id.replace(/^setup-/, '') : (e.dataset.chiave || '').split('|')[0]; if(!altEvidenziate.includes(par)) e.classList.remove('in-giallo'); });
+  altEvidenziate.forEach(par=>{
+    const sl = document.getElementById('setup-' + par); if(sl) sl.closest('.setup-riga').classList.add('in-giallo');
+    document.querySelectorAll('#results-content .azione').forEach(a => { if((a.dataset.chiave || '').split('|')[0] === par) a.classList.add('in-giallo'); });
+  });
 }
 // ---- Avvisi alla conferma dei valori (pillola in sovraimpressione) ----
 // Regole di valori_minimi_consigliati con `avviso_alla_conferma`: se un valore impostato dall'utente è sotto il minimo compare una pillola di vetro in alto
@@ -2272,7 +2408,11 @@ function initConsigliSetup(){
   content.addEventListener('click', e=>{
     const nb = e.target.closest('.nota-btn');
     if(nb){
-      nb.dataset.cambi.split(';').forEach(c=>{ const [par, v] = c.split(':'); registraModifica(par, setupAttuale(par), Number(v)); salvaSetupValore(par, Number(v)); aggiornaSliderSetup(par); });
+      nb.dataset.cambi.split(';').forEach(c=>{
+        const [par, v] = c.split(':'), prima = setupAttuale(par);
+        registraModifica(par, prima, Number(v)); salvaSetupValore(par, Number(v)); aggiornaSliderSetup(par);
+        const sl = document.getElementById('setup-' + par); controllaSpostamento(par, prima, Number(v), sl ? sl.closest('.setup-riga') : null);
+      });
       renderResults();
       return;
     }
@@ -2531,14 +2671,6 @@ function renderResults(){
   }
   html += htmlAlaConsigliata();
 
-  const defCorrente = PROBLEMI.find(p=>p.id===state.problema);
-  if(defCorrente && defCorrente.curveLente){
-    const notaGuida = DATA.curve_lente[defCorrente.curveLente].nota;
-    if(notaGuida){
-      html += '<div class="principio"><b>Consiglio di guida:</b> ' + escapeHtml(notaGuida) + '</div>';
-    }
-  }
-
   // nota generale sulla categoria (dati: auto.note_categoria, oggi le GT4)
   const notaCat = DATA.auto.note_categoria && DATA.auto.note_categoria[state.categoria];
   if(notaCat){
@@ -2612,6 +2744,8 @@ function renderResults(){
     });
   });
   const primoTier = ordineTier.find(t => tiers[t].length);
+  // parametri dei consigli di priorità 1 e 2 (visibili): sono le leve alternative che la pillola del 30% suggerisce
+  consigliP12 = Array.from(new Set([1, 2].flatMap(t => (tiers[t] || []).filter(a => !a.senza_percentuale).map(a => a.parametro))));
   // la nota generica sull'altezza lascia il posto a quella personalizzata (con i valori dell'utente), che dice la stessa cosa
   ordineTier.forEach(t=> tiers[t].forEach(a=>{
     a.notePista = noteValoriPista(a);
@@ -2657,6 +2791,7 @@ function renderResults(){
     group.forEach(a=>{
       // quantità reale (se l'auto ha il range compilato) e movimento dal valore attuale dell'utente, se impostato
       const { fisso, reale, assi, movs } = movimentiAzione(a);
+      const prefA = a.notes.some(n => n.tipo === 'preferenza');   // la quantità è stata spostata dallo stile di guida
       const noteLimite = [];
       let tuttiBloccati = movs.length > 0;
       movs.forEach(([pre, m])=>{
@@ -2706,7 +2841,7 @@ function renderResults(){
             html += '<span class="perc-limite">al limite</span>';
           } else {
             if(fisso.vecchio){ html += '<span class="perc-old">'+fisso.vecchio+'</span>'; }
-            html += htmlQuantita('perc-'+a.percentuale, fisso.testo, m);
+            html += htmlQuantita('perc-'+a.percentuale, fisso.testo, m, prefA && !!fisso.vecchio);
             if(m) html += '<small class="perc-reale">'+escapeHtml(testoDaA(m))+'</small>';
             else if(fisso.click) html += '<small class="perc-reale">'+escapeHtml(fisso.click)+'</small>';
           }
@@ -2728,7 +2863,7 @@ function renderResults(){
             html += '<span class="perc-limite">al limite</span>';
           } else {
             if(a.cambiata && reale.clickOriginale !== reale.click){ html += '<span class="perc-old">'+reale.segno+reale.clickOriginale+'</span>'; }
-            html += htmlQuantita('perc-'+a.percentuale, reale.segno+(m ? m.applicato : reale.click)+' click', m);
+            html += htmlQuantita('perc-'+a.percentuale, reale.segno+(m ? m.applicato : reale.click)+' click', m, prefA && a.cambiata && reale.clickOriginale !== reale.click);
             if(m) html += '<small class="perc-reale">'+escapeHtml(testoDaA(m))+'</small>';
             else if(reale.valore) html += '<small class="perc-reale">'+escapeHtml(reale.valore)+'</small>';
           }
@@ -2762,7 +2897,12 @@ function renderResults(){
   }
 
   html += htmlReport();
+  // colore dello stile di guida sulle quantità attuali (solo dove la preferenza agisce: sotto e sovrasterzo in curva, preferenza non neutra)
+  const prefC = PREFERENZE.find(p=>p.id===state.preferenza);
+  const prefAttiva = !!(prefC && prefC.verso !== 0 && (state.problema === 'sottosterzo_curva' || state.problema === 'sovrasterzo_curva'));
+  if(prefAttiva) content.style.setProperty('--pref-c', prefC.colore); else content.style.removeProperty('--pref-c');
   content.innerHTML = html;
+  if(altEvidenziate.length) evidenziaAlternative();   // i consigli si ridisegnano mentre la pillola delle alternative è ancora accesa
   preparaAvvisi(content);
   renderPannelloSetup(computed);
 }
@@ -2851,7 +2991,6 @@ function renderResultsGommeAvanzate(empty, content){
     // quando una zona domina ED è anche fuori dal range sano, distribuzione e temperatura assoluta
     // interagiscono: l'esterna calda spiega (e precede) la pressione alta; il centro caldo ribalta
     // la direzione della pressione invece di sommarsi ad essa
-    const fuoriRange = d.troppoAlta || d.troppoBassa;
     const esternaECalda = d.caso==='esterna' && d.troppoAlta;
     // qui non serve lo stesso margine della segnalazione standalone: basta che il centro sia la zona
     // più calda delle tre perché la stessa causa (sovra-pressione) spieghi sia questo sia il "troppo calda"
@@ -3128,26 +3267,9 @@ function uscitaInfo(ids, dopo){
   setTimeout(()=>{ if(mio === uscitaToken) dopo(); }, (targets.length * 15 + 200) * SLOW);
 }
 
-// La luce del bottone "Mostra i consigli" viaggia fino al pannello dei consigli e ne diventa il bordo luminoso;
-// quando i consigli si nascondono (render) torna nel bottone.
-let resultsGlow = null, resultsGlowOpen = false;
-// Punto di partenza della luce: il bottone «Mostra i consigli» o, se i consigli li ha fatti partire la chat, la scheda della chat
-// (con il suo raggio, così sembra che i consigli escano da lì).
-function ctaRectInResults(origine){
-  const el0 = document.getElementById(origine === 'chat' ? 'blocco-problema' : 'show-btn');   // dalla chat: il riquadro luminoso intero
-  const b = el0.getBoundingClientRect();
-  const panel = document.getElementById('results-stage');
-  const r = panel.getBoundingClientRect();
-  const out = { left:b.left - r.left - panel.clientLeft, top:b.top - r.top - panel.clientTop, width:b.width, height:b.height };
-  out.raggio = getComputedStyle(el0.querySelector('.testo-box') || el0).borderTopLeftRadius;   // la luce parte con la forma di chi la manda (bottone a pillola, blocco della chat)
-  return out;
-}
-function setGlowRect(g, rect){
-  if(!rect){ g.style.left = g.style.top = g.style.width = g.style.height = g.style.borderRadius = ''; return; }
-  g.style.borderRadius = rect.raggio || '';
-  g.style.left = rect.left+'px'; g.style.top = rect.top+'px';
-  g.style.width = rect.width+'px'; g.style.height = rect.height+'px';
-}
+// Stato dei consigli mostrati: al primo «Mostra i consigli» i blocchi entrano a cascata (revealResults) e il bottone diventa di vetro (.sent);
+// quando i consigli si nascondono (render) il bottone torna com'era. (Prima c'era anche una luce viola che viaggiava dal bottone al pannello: tolta.)
+let consigliMostrati = false;
 // consigli che entrano a cascata con rimbalzo: solo alla prima comparsa, non negli aggiornamenti dal vivo
 function revealResults(){
   const content = document.getElementById('results-content');
@@ -3157,12 +3279,12 @@ function revealResults(){
   Array.from(content.children).forEach(c=> targets.push(c));   // un elemento per blocco: i blocchi entrano uno dopo l'altro
   targets.forEach((t, i)=>{ t.style.setProperty('--i', Math.min(i, 14)); t.classList.add('rv'); });
   // durata totale della cascata: ritardo dell'ultimo elemento (max 14 passi) + durata della sua animazione
-  const total = (320 + Math.min(Math.max(targets.length - 1, 0), 14) * 65 + 800) * SLOW;
+  const total = (80 + Math.min(Math.max(targets.length - 1, 0), 14) * 65 + 800) * SLOW;
   // i messaggi (Per questa auto, Tecnica di guida, avvisi) si accendono con il loro colore appena il loro blocco è entrato
   const carte = Array.from(content.querySelectorAll('.principio, .tecnica-guida'));
   carte.forEach(c=>{
     const b = c.closest('#results-content > *'), k = Math.min(Math.max(targets.indexOf(b), 0), 14);
-    c.style.setProperty('--gd', (320 + k * 65 + 420) + 'ms'); c.classList.add('glow-entra');
+    c.style.setProperty('--gd', (80 + k * 65 + 420) + 'ms'); c.classList.add('glow-entra');
   });
   setTimeout(()=> targets.forEach(t=>{ t.classList.remove('rv'); t.style.removeProperty('--i'); }), total);
   setTimeout(()=> carte.forEach(c=>{ c.classList.remove('glow-entra'); c.style.removeProperty('--gd'); }), total + 1400 * SLOW);
@@ -3174,36 +3296,12 @@ function revealResults(){
   }, total - 300 * SLOW);
   return total;
 }
-function syncResultsGlow(origine){
-  if(!resultsGlow || showResults === resultsGlowOpen) return;
-  resultsGlowOpen = showResults;
-  const g = resultsGlow, btn = document.getElementById('show-btn');
-  clearTimeout(g._offTimer); clearTimeout(g._settleTimer);
-  if(showResults){
-    g.classList.remove('settle');
-    g.classList.add('no-anim'); g.classList.remove('expanded'); g.classList.add('on');
-    g._origine = origine === 'chat' ? 'chat' : '';
-    setGlowRect(g, ctaRectInResults(g._origine));
-    void g.offsetWidth;
-    g.classList.remove('no-anim'); setGlowRect(g, null); g.classList.add('expanded');
-    btn.classList.add('sent');
-    const cascataMs = revealResults();
-    // il bordo pulsa più forte e si spegne in modo da finire insieme alla cascata dei consigli
-    // (ma non prima di essere arrivato sul pannello: 0,75s·SLOW)
-    const settleMs = 900 * SLOW;
-    g._settleTimer = setTimeout(()=> g.classList.add('settle'), Math.max(750 * SLOW, cascataMs - settleMs));
-  } else {
-    btn.classList.remove('sent');
-    if(g.classList.contains('settle')){
-      // già spento: niente viaggio di ritorno, si riporta solo nello stato di partenza
-      g.classList.add('no-anim'); g.classList.remove('expanded', 'on', 'settle'); setGlowRect(g, null);
-      void g.offsetWidth; g.classList.remove('no-anim');
-    } else {
-      g.classList.remove('expanded');
-      setGlowRect(g, ctaRectInResults(g._origine));
-      g._offTimer = setTimeout(()=> g.classList.remove('on'), 450 * SLOW);
-    }
-  }
+function syncResultsGlow(){
+  if(showResults === consigliMostrati) return;
+  consigliMostrati = showResults;
+  const btn = document.getElementById('show-btn');
+  if(showResults){ btn.classList.add('sent'); revealResults(); }
+  else btn.classList.remove('sent');
 }
 
 // ---- Calcolatore carburante ----
@@ -3647,7 +3745,7 @@ function mostraConsigliDaChat(){
   if(!def || def.temperatura) return;
   if(def.needsFase && !state.fase) return;
   if(def.sottocasi && !state.sottocaso) return;
-  showResults = true; renderResults(); syncResultsGlow('chat');
+  showResults = true; renderResults(); syncResultsGlow();
   const risultati = document.getElementById('results');
   if(risultati) risultati.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
 }
@@ -3941,9 +4039,6 @@ function init(){
       }, (300 + (cards.length - 1) * 40) * SLOW);
     });
   }
-  resultsGlow = el('div','results-glow');
-  resultsGlow.setAttribute('aria-hidden','true');
-  document.getElementById('results-stage').appendChild(resultsGlow);
   const fileIn = document.getElementById('setup-file');
   document.getElementById('setup-file-btn').addEventListener('click', ()=> fileIn.click());
   fileIn.addEventListener('change', ()=>{ if(fileIn.files[0]) caricaSetupDaFile(fileIn.files[0]); fileIn.value = ''; });

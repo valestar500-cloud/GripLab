@@ -113,7 +113,7 @@
   .blocco-pista:has(select.in-scheda) .pista-card, .blocco-auto:has(select.in-scheda) .pista-card{ border-radius:0; box-shadow:none; padding-left:20px; padding-right:20px; }
   /* GT2 / GT3 / GT4: tre bottoni staccati sulla stessa riga, sopra il riquadro dell'auto, senza contenitore */
   .choices.categoria-flot{ margin:0; gap:10px; }
-  .categoria-flot .choice-btn{ box-shadow:0 6px 20px rgba(20,10,50,.22); border-radius:999px; }
+  .categoria-flot .choice-btn{ border-radius:999px; }
   .categoria-flot .choice-glow{ border-radius:999px; }   /* anche il bottone scelto è a pillola */
   .blocco-problema{ padding-bottom:0; }   /* l'ultimo livello visibile ha già il suo margine sotto */
   /* il blocco del passo 2 è il riquadro luminoso della chat (bordo che gira + alone), largo come gli altri blocchi; con i bottoni aperti si allunga */
@@ -146,6 +146,10 @@
   /* bottoni della velocità di curva: nome sopra, fascia sotto, entrambi centrati */
   .choice-btn .choice-main, .choice-btn .choice-sub{ display:block; text-align:center; white-space:nowrap; }
   .choice-btn .choice-sub{ font-size:11.5px; opacity:.75; margin-top:2px; }
+  /* bottoni principali «sospesi» (come la pillola degli avvisi): ombra portata sotto, filo di luce sul bordo alto e 2px di sollevamento. Il sollevamento usa
+     la proprietà `translate` (non `transform`) così non litiga con le animazioni di comparsa né con l'effetto di pressione (scale). Si regola qui. */
+  :root{ --ombra-btn:0 8px 16px -3px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.28); --alza-btn:0 -2px; --bordo-btn:7%; }   /* --bordo-btn = intensità del bordino leggero di bottoni di vetro e pillole (colore del testo al 7%: chiaro sul tema scuro, scuro sul chiaro; 0% = nessun bordo) */
+  .choice-btn, .choice-glow, button.cta{ translate:var(--alza-btn); }
   .choice-btn{
     font-family:var(--font-body); font-size:13.5px; padding:9px 13px; border-radius:var(--radius-btn);
     border:1px solid color-mix(in srgb, var(--border) 70%, transparent);
@@ -161,18 +165,18 @@
      in script.js) piega solo una fascia sottile sul bordo; c'è solo su Chrome/Edge/Android: Safari la ignora. */
   .choice-btn:not(.active), button#show-btn.sent{
     background:color-mix(in srgb, var(--surface-2) 28%, transparent);
-    border-color:color-mix(in srgb, white 13%, transparent);
+    border-color:color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
     -webkit-backdrop-filter:blur(1.5px) saturate(150%);
     backdrop-filter:var(--lg,) blur(1.5px) saturate(150%);
-    box-shadow:none;
+    box-shadow:var(--ombra-btn);
   }
   /* galleggia sopra la pagina: fondo più coprente e un po' più sfocato (il testo sotto non deve competere con la scritta), filo chiaro e ombra leggera */
   button#show-btn.sent{
     background:color-mix(in srgb, var(--surface-2) 55%, transparent);
-    border:1px solid color-mix(in srgb, white 15%, transparent);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
     -webkit-backdrop-filter:blur(6px) saturate(150%);
     backdrop-filter:var(--lg,) blur(6px) saturate(150%);
-    box-shadow:0 2px 10px rgba(0,0,0,.14);
+    box-shadow:var(--ombra-btn);
   }
   .choice-btn:hover{ border-color:var(--accent); }
   .choice-btn:active{ transform:scale(.95); }
@@ -185,7 +189,7 @@
     position:absolute; left:0; top:0; width:0; height:0; z-index:0; pointer-events:none; opacity:0;
     border-radius:var(--radius-btn); background-color:var(--glow-c, var(--luce));
     box-shadow:0 0 0 1px var(--glow-c, var(--luce)), 0 0 18px 3px color-mix(in srgb, var(--glow-c, var(--luce)) 55%, transparent),
-               inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
+               inset 0 1px 0 color-mix(in srgb, white 35%, transparent), 0 8px 16px -3px rgba(0,0,0,.4);
     transition:left calc(.5s * var(--slow)) cubic-bezier(.34,1.3,.5,1),
                top calc(.5s * var(--slow)) cubic-bezier(.34,1.3,.5,1),
                width calc(.62s * var(--slow)) cubic-bezier(.22,1,.36,1),
@@ -200,7 +204,7 @@
     --riempi:#fff; --alone1:rgba(255,255,255,.55); --alone2:rgba(255,255,255,.22);
     background-color:var(--riempi);
     box-shadow:0 0 0 1px var(--riempi), 0 0 18px 3px var(--alone1), 0 0 30px 6px var(--alone2),
-               inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
+               inset 0 1px 0 color-mix(in srgb, white 35%, transparent), 0 8px 16px -3px rgba(0,0,0,.4);
   }
   .choice-glow.no-anim{ transition:none; }
   select.field{
@@ -223,7 +227,7 @@
     display:flex; align-items:center; justify-content:center; gap:8px; position:relative; z-index:4; pointer-events:none;
     width:100%; height:40px; padding:0 14px; border-radius:var(--radius-sm); overflow:hidden; white-space:nowrap;
     font-family:var(--font-body); font-size:14px; color:var(--text);
-    border:1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
     background:color-mix(in srgb, var(--surface-2) 65%, transparent);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
     transition:background calc(.2s * var(--slow)) ease, border-color calc(.2s * var(--slow)) ease, color calc(.2s * var(--slow)) ease, border-radius calc(.3s * var(--slow)) ease;
@@ -505,15 +509,15 @@
     width:auto; align-self:center; margin-top:6px; padding:12px 34px; border:none; border-radius:999px;
     background:var(--luce); color:var(--luce-text); font-family:var(--font-body); font-weight:600;
     font-size:15px; cursor:pointer;
-    box-shadow:0 6px 24px color-mix(in srgb, var(--luce) 40%, transparent);
+    box-shadow:0 6px 24px color-mix(in srgb, var(--luce) 40%, transparent), var(--ombra-btn);
     transition:transform calc(.12s * var(--slow)) ease, box-shadow calc(.4s * var(--slow)) ease,
                background-color calc(.5s * var(--slow)) ease, color calc(.4s * var(--slow)) ease;
   }
   /* «Mostra i consigli» resta sempre in basso nello schermo mentre si scorre il pannello delle scelte */
   button#show-btn{ position:sticky; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:20; }
-  button.cta:hover{ box-shadow:0 8px 30px color-mix(in srgb, var(--luce) 55%, transparent); }
+  button.cta:hover{ box-shadow:0 8px 30px color-mix(in srgb, var(--luce) 55%, transparent), var(--ombra-btn); }
   button.cta:active{ transform:scale(.97); }
-  /* dopo il click la luce lascia il bottone (vedi .results-glow) e il bottone resta in versione vetro */
+  /* dopo il click il bottone resta in versione vetro */
   /* versione vetro: sfondo, bordo e riflessi sono quelli del liquid glass dei bottoni grigi (regola vicino a .choice-btn) */
   button#show-btn.sent{ color:var(--text); }
   button#show-btn.sent:hover{ outline:1px solid color-mix(in srgb, var(--luce) 60%, transparent); outline-offset:-1px; }
@@ -521,53 +525,9 @@
     outline:2px solid var(--luce); outline-offset:2px;
   }
   #results{ position:relative; }
-  /* La luce del bottone viaggia fino al pannello dei consigli e diventa un sottile bordo luminoso attorno ad esso.
-     Stato base = forma del bottone (chiusura, più rapida); .expanded = bordo attorno al pannello (apertura). */
-  /* stesso tema colorato della chat: ombre e riempimento in viola (--luce locale), bordo con la sfumatura che gira (::after, come .testo-box::after) */
-  .results-glow{
-    --luce:#a063f3;
-    position:absolute; z-index:5; pointer-events:none; opacity:0; box-sizing:border-box;
-    left:0; top:0; width:0; height:0;
-    border:1.5px solid transparent; border-radius:var(--radius-sm);
-    background-color:color-mix(in srgb, var(--luce) 28%, transparent);
-    box-shadow:0 6px 24px 0 color-mix(in srgb, var(--luce) 40%, transparent), inset 0 0 0 0 transparent;
-    transition:left calc(.45s * var(--slow)) ease-in, top calc(.45s * var(--slow)) ease-in,
-               width calc(.45s * var(--slow)) ease-in, height calc(.45s * var(--slow)) ease-in,
-               border-radius calc(.45s * var(--slow)) ease-in, background-color calc(.3s * var(--slow)) ease,
-               box-shadow calc(.45s * var(--slow)) ease-in, opacity calc(.2s * var(--slow)) ease;
-  }
-  .results-glow::after{
-    content:''; position:absolute; inset:-1.5px; padding:1.5px; border-radius:inherit; pointer-events:none;
-    background:conic-gradient(from var(--testo-ang), #7b82f5, #a063f3, #cc66de, #3dd6f5, #7b82f5);
-    animation:testoGira calc(7s * var(--slow)) linear infinite;
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
-    mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite:exclude;
-  }
-  .results-glow.on{ opacity:1; }
-  .results-glow.expanded{
-    left:-1px; top:-1px; width:calc(100% + 2px); height:calc(100% + 2px); border-radius:var(--radius);
-    background-color:transparent;
-    box-shadow:0 0 14px 1px color-mix(in srgb, var(--luce) 55%, transparent),
-               inset 0 0 14px 0 color-mix(in srgb, var(--luce) 14%, transparent);
-    transition:left calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1), top calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1),
-               width calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1), height calc(.75s * var(--slow)) cubic-bezier(.34,1.25,.5,1),
-               border-radius calc(.75s * var(--slow)) ease, background-color calc(.4s * var(--slow)) ease,
-               box-shadow calc(.75s * var(--slow)) ease, opacity calc(.2s * var(--slow)) ease;
-  }
-  .results-glow.no-anim{ transition:none !important; }
-  /* dopo un secondo il bordo fa un'ultima pulsazione più forte e si spegne */
-  .results-glow.settle{ animation:glowOut calc(.9s * var(--slow)) ease-in-out forwards; }
-  @keyframes glowOut{
-    0%{ opacity:1; box-shadow:0 0 14px 1px color-mix(in srgb, var(--luce) 55%, transparent),
-                               inset 0 0 14px 0 color-mix(in srgb, var(--luce) 14%, transparent); }
-    40%{ opacity:1; box-shadow:0 0 30px 5px color-mix(in srgb, var(--luce) 90%, transparent),
-                                inset 0 0 24px 2px color-mix(in srgb, var(--luce) 30%, transparent); }
-    100%{ opacity:0; box-shadow:0 0 36px 6px color-mix(in srgb, var(--luce) 0%, transparent),
-                                 inset 0 0 28px 2px color-mix(in srgb, var(--luce) 0%, transparent); }
-  }
   /* consigli: entrano a cascata con un leggero rimbalzo (classe .rv messa da JS solo alla prima comparsa) */
-  .rv{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 65ms + 320ms) * var(--slow)); }
-  /* descrizioni di pista e auto: stessa cascata, senza l'attesa iniziale del bordo luminoso */
+  .rv{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 65ms + 80ms) * var(--slow)); }
+  /* descrizioni di pista e auto: stessa cascata */
   .dv{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 65ms + 60ms) * var(--slow)); }
   @keyframes rvIn{
     0%{ opacity:0; transform:translateY(18px) scale(.96); filter:blur(6px); }
@@ -583,9 +543,6 @@
   }
   @media (prefers-reduced-motion: reduce){
     .rv, .dv, .dv-out{ animation:none; }
-    .results-glow, .results-glow.expanded{ transition:none; }
-    .results-glow::after{ animation:none; }
-    .results-glow.settle{ animation:none; opacity:0; }
   }
   .results-empty{
     color:var(--muted); font-size:14px; padding:40px 10px; text-align:center; line-height:1.6;
@@ -626,7 +583,7 @@
   .chip{
     font-family:var(--font-mono); font-size:12px; padding:5px 11px; border-radius:999px;
     background:color-mix(in srgb, var(--surface-2) 60%, transparent);
-    border:1px solid color-mix(in srgb, var(--border) 65%, transparent); color:var(--muted);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); color:var(--muted);
   }
   .chip.sym-sottosterzo{ border-color:var(--understeer); color:var(--understeer); }
   .chip.sym-sovrasterzo{ border-color:var(--oversteer); color:var(--oversteer); }
@@ -683,6 +640,8 @@
   .perc-media{ color:var(--text); font-weight:500; }
   .perc-decisa{ color:var(--oversteer); font-weight:600; }
   .perc-old{ text-decoration:line-through; color:var(--muted); font-size:11px; margin-right:4px; }
+  /* quantità attuale (+3 click, +4 mm) nel colore dello stile di guida scelto, SOLO quando la preferenza l'ha spostata (ha accanto il vecchio valore barrato): classe .perc-pref e --pref-c le mette renderResults */
+  #results-content .perc-pref{ color:var(--pref-c); }
   .perc-reale{ display:block; font-size:11px; font-weight:400; color:var(--muted); margin-top:2px; }
   .perc-limite{ color:var(--muted); font-size:12px; }
   .setup-avviso{ margin:0; font-size:12.5px; color:var(--muted); padding:10px 14px; border:1px dashed var(--border); border-radius:var(--radius-sm); }
@@ -705,7 +664,24 @@
   .setup-riga{ display:grid; grid-template-columns:minmax(130px,1fr) minmax(120px,2fr) minmax(130px,1fr); gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--border); }
   .setup-riga:first-of-type{ border-top:none; }
   .setup-nome{ font-size:13.5px; }
-  .setup-riga input[type=range]{ width:100%; accent-color:var(--accent); }
+  /* slider del setup come quelli del livello di pilota e dello stile: binario piatto sottile, cursore a pillola bianca «sospesa» (ombra portata + filo di luce, alzata di 2px
+     come i bottoni, --ombra-btn), senza glow. Il cursore resta quello nativo (valori interi, tastiera e tocco gratis): misure --sw/--sh come il cursore degli slider a pillola. */
+  .setup-riga input[type=range]{ --sw:34px; --sh:22px; width:100%; height:32px; margin:0; background:transparent; -webkit-appearance:none; appearance:none; cursor:grab; outline:none; -webkit-tap-highlight-color:transparent; }
+  .setup-riga input[type=range]:active{ cursor:grabbing; }
+  .setup-riga input[type=range]::-webkit-slider-runnable-track{ height:8px; border-radius:999px; background:color-mix(in srgb, var(--text) 16%, transparent); }
+  .setup-riga input[type=range]::-moz-range-track{ height:8px; border-radius:999px; background:color-mix(in srgb, var(--text) 16%, transparent); }
+  .setup-riga input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:var(--sw); height:var(--sh); margin-top:calc((8px - var(--sh)) / 2 - 2px); border-radius:999px; border:0; background:#fff;
+    box-shadow:var(--ombra-btn); transition:transform calc(.25s * var(--slow)) cubic-bezier(.3,1.4,.5,1);
+  }
+  .setup-riga input[type=range]::-moz-range-thumb{
+    width:var(--sw); height:var(--sh); border-radius:999px; border:0; background:#fff; translate:0 -2px;
+    box-shadow:var(--ombra-btn); transition:transform calc(.25s * var(--slow)) cubic-bezier(.3,1.4,.5,1);
+  }
+  .setup-riga input[type=range]:active::-webkit-slider-thumb{ transform:scale(1.08); }
+  .setup-riga input[type=range]:active::-moz-range-thumb{ transform:scale(1.08); }
+  .setup-riga input[type=range]:focus-visible::-webkit-slider-thumb{ outline:2px solid color-mix(in srgb, var(--text) 60%, transparent); outline-offset:3px; }
+  .setup-riga input[type=range]:focus-visible::-moz-range-thumb{ outline:2px solid color-mix(in srgb, var(--text) 60%, transparent); outline-offset:3px; }
   .setup-valore{ font-family:var(--font-mono); font-size:12px; text-align:right; }
   .setup-riga.vuoto .setup-valore{ color:var(--muted); }
   .setup-riga.vuoto input[type=range]{ opacity:.45; }
@@ -752,7 +728,7 @@
   #selectors{ position:relative; }
   .calc-btn{
     position:absolute; top:15px; right:15px; z-index:2; width:55px; height:55px; padding:0; border-radius:16px; cursor:pointer; display:grid; place-items:center;   /* quadrato smussato come le icone delle app iOS, nell'angolo in alto a destra della scheda */
-    border:1px solid color-mix(in srgb, var(--border) 70%, transparent); color:var(--text);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); color:var(--text);
     background:color-mix(in srgb, var(--surface-2) 65%, transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
     transition:border-color calc(.2s * var(--slow)) ease, background calc(.2s * var(--slow)) ease, opacity calc(.15s * var(--slow)) ease;
   }
@@ -786,7 +762,7 @@
   .fuel-testa h2{ margin:0; font-size:15px; font-weight:600; }
   .fuel-chiudi{
     width:28px; height:28px; border-radius:50%; display:grid; place-items:center; cursor:pointer; color:var(--text); padding:0;
-    border:1px solid color-mix(in srgb, var(--border) 70%, transparent); background:color-mix(in srgb, var(--surface-2) 65%, transparent);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); background:color-mix(in srgb, var(--surface-2) 65%, transparent);
   }
   .fuel-chiudi:hover{ border-color:color-mix(in srgb, var(--border) 100%, var(--text) 30%); }
   .fuel-campo{ display:flex; flex-direction:column; gap:6px; margin-top:16px; }
@@ -835,7 +811,7 @@
   .testo-form.testo-form-finto{ flex-direction:row; align-items:center; margin-top:10px; pointer-events:none; }
   .testo-finto{
     flex:1; min-width:0; box-sizing:border-box; padding:9px 14px; border-radius:var(--radius-sm); font-size:14px; line-height:1.4; text-align:left; color:var(--muted);
-    border:1px solid color-mix(in srgb, var(--border) 70%, transparent); background:color-mix(in srgb, var(--surface-2) 65%, transparent);
+    border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); background:color-mix(in srgb, var(--surface-2) 65%, transparent);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .testo-apri:hover .testo-finto{ border-color:color-mix(in srgb, var(--border) 100%, var(--text) 25%); }
@@ -982,7 +958,7 @@
 /* chip delle curve: icona della direzione, nome e sotto velocità (tre barrette) e fase critica */
 .curva-chip-lista{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
 .curva-chip{ display:flex; align-items:center; gap:10px; padding:8px 14px 8px 11px; font:inherit; color:var(--text); text-align:left; cursor:pointer;
-  border:1px solid var(--border); border-radius:var(--radius-sm); background:color-mix(in srgb, var(--text) 5%, transparent);
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); border-radius:var(--radius-sm); background:color-mix(in srgb, var(--text) 5%, transparent);
   transition:border-color .2s ease, background .2s ease, transform .2s ease, opacity calc(.2s * var(--slow)) ease; }
 .curva-chip:hover{ border-color:var(--text); }
 .curva-chip:active{ transform:scale(.98); }
@@ -1001,7 +977,7 @@
 /* ---------- stile di guida: slider a 5 posizioni fisse con binario liscio (prova) ----------
    Stile piatto: binario sottile, cursore a pillola (non tondo) del colore della posizione (azzurro, verde, bianco, arancione, rosso = simboli di priorità),
    mescolato in modo continuo mentre si muove: --v (0-4), --ca/--cb/--t li scrive disegnaStile. Il movimento è una molla in JS (passoStile).
-   Il bagliore dietro la pillola è `.stile-alone` (fisso, nessuna animazione). Misure della pillola: STILE_W/STILE_H in script.js (devono coincidere con --pw/--ph). */
+   Il bagliore dietro la pillola è `.stile-alone` (fisso, nessuna animazione). Misure della pillola: --pw/--ph (la larghezza STILE_W in script.js deve coincidere con --pw). */
 .stile{
   --v:2; --k:0; --ca:#fff; --cb:#fff; --t:0%; --pw:42px; --ph:26px;
   --stile-c:color-mix(in srgb, var(--cb) var(--t), var(--ca));
@@ -1013,7 +989,8 @@
 .stile-pallino, .stile-alone{ position:absolute; top:50%; left:calc(var(--pw) / 2 + (100% - var(--pw)) * var(--v) / var(--n, 4)); pointer-events:none; }
 /* bagliore dietro la pillola: luce del colore della posizione, appena più in basso (illumina il binario e dà profondità); l'intensità cresce con la distanza dal centro (--k) */
 .stile-alone{
-  z-index:1; width:calc(var(--pw) + 26px); height:calc(var(--ph) + 22px); margin:calc((var(--ph) + 22px) / -2 + 3px) 0 0 calc((var(--pw) + 26px) / -2);
+  --ex:calc(26px * var(--ka, 1)); --ey:calc(22px * var(--ka, 1));   /* quanto il bagliore sporge dalla pillola (--ka lo scala: Dilettante più stretto) */
+  z-index:1; width:calc(var(--pw) + var(--ex)); height:calc(var(--ph) + var(--ey)); margin:calc((var(--ph) + var(--ey)) / -2 + 3px) 0 0 calc((var(--pw) + var(--ex)) / -2);
   border-radius:999px; background:var(--stile-c); filter:blur(8px); opacity:calc(.2 + .54 * var(--k));   /* 10% meno forte della prima versione (.22 + .6·k) */
 }
 .stile-pallino{
@@ -1039,25 +1016,49 @@
 .avviso-setup-wrap{ position:fixed; left:0; right:0; top:calc(14px + env(safe-area-inset-top, 0px)); z-index:70; display:flex; justify-content:center; padding:0 14px; pointer-events:none; }
 .avviso-setup{
   pointer-events:auto; display:flex; align-items:center; gap:14px; max-width:600px; padding:12px 12px 12px 18px; border-radius:30px;
-  background:linear-gradient(150deg, color-mix(in srgb, var(--prio3) 22%, color-mix(in srgb, var(--surface) 80%, transparent)), color-mix(in srgb, var(--prio3) 9%, color-mix(in srgb, var(--surface) 64%, transparent)));
-  border:1px solid color-mix(in srgb, var(--prio3) 58%, transparent); color:var(--text);
-  -webkit-backdrop-filter:blur(26px) saturate(1.4); backdrop-filter:blur(26px) saturate(1.4);
-  box-shadow:0 14px 40px rgba(0,0,0,.32), 0 0 28px color-mix(in srgb, var(--prio3) 34%, transparent);
+  /* stesso stile della pillola «n avvisi» (stile da riusare per tutti gli avvisi gialli): vetro giallino con le stesse variabili (--pill-giallo, --pill-vetro), bordo quasi invisibile,
+     nessun glow, solo l'ombra portata e il filo di luce in alto che la fanno sembrare sospesa */
+  background:color-mix(in srgb, var(--prio3) var(--avviso-giallo), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent));
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); color:var(--text);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  box-shadow:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);
 }
-.avviso-ico{ flex:none; display:flex; color:var(--prio3); }
+.avviso-ico{ flex:none; display:flex; color:inherit; }
 .avviso-testi{ flex:1; min-width:0; }
 .avviso-testi p{ margin:0; font-size:13.5px; line-height:1.45; }
 .avviso-testi p + p{ margin-top:8px; }
 .avviso-ok{
   flex:none; border:none; border-radius:999px; padding:10px 20px; cursor:pointer; font-family:var(--font-body); font-weight:600; font-size:13.5px;
-  background:var(--prio3); color:#1c1600; transition:transform calc(.12s * var(--slow)) ease;
+  background:#fff; color:#1c1600; box-shadow:var(--ombra-btn); translate:var(--alza-btn); transition:transform calc(.12s * var(--slow)) ease;   /* bottone sospeso come quelli principali */
 }
 .avviso-ok:active{ transform:scale(.96); }
-@media (max-width:600px){ .avviso-setup{ display:grid; grid-template-columns:auto 1fr; align-items:start; gap:12px; padding:16px 16px 14px; border-radius:26px; } .avviso-ico{ padding-top:1px; } .avviso-ok{ grid-column:1 / -1; justify-self:end; } }
+.avviso-azioni{ flex:none; display:flex; gap:8px; align-items:center; }
+.avviso-sec{
+  flex:none; border:none; border-radius:999px; padding:10px 16px; cursor:pointer; font-family:var(--font-body); font-weight:600; font-size:13.5px;
+  background:color-mix(in srgb, white 22%, transparent); color:var(--text); box-shadow:var(--ombra-btn); translate:var(--alza-btn);
+  transition:transform calc(.12s * var(--slow)) ease, background calc(.15s * var(--slow)) ease;
+}
+.avviso-sec:hover{ background:color-mix(in srgb, white 34%, transparent); }
+.avviso-sec:active{ transform:scale(.96); }
+@media (max-width:600px){ .avviso-setup{ display:grid; grid-template-columns:auto 1fr; align-items:start; gap:12px; padding:16px 16px 14px; border-radius:26px; } .avviso-ico{ padding-top:1px; } .avviso-ok{ grid-column:1 / -1; justify-self:end; } .avviso-azioni{ grid-column:1 / -1; justify-self:end; } }
+
+/* riga di uno slider del setup messa in luce dalla pillola del 30%: stesso giallo leggero sospeso delle righe evidenziate dagli avvisi (--riga-giallo), per 5 secondi */
+.setup-riga{ position:relative; isolation:isolate; transition:transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1); }
+.setup-riga::after{
+  content:''; position:absolute; z-index:-1; inset:2px -8px; border-radius:var(--radius-sm); pointer-events:none; opacity:0; transform:scale(.985);
+  background:color-mix(in srgb, var(--prio3) var(--riga-giallo), transparent);
+  box-shadow:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);
+  transition:opacity calc(.4s * var(--slow)) ease, transform calc(.45s * var(--slow)) cubic-bezier(.22,1,.36,1);
+}
+.setup-riga.in-giallo{ transform:translateY(-2px); }
+.setup-riga.in-giallo::after{ opacity:1; transform:none; }
+.azione.in-giallo::after{ opacity:1; transform:none; }
+.azione.in-giallo{ transform:translateY(-2px); }   /* righe dei consigli messe in luce dalla pillola del 30% (parametri alternativi) */
+@media (prefers-reduced-motion: reduce){ .setup-riga, .setup-riga::after{ transition:none; } }
 
 /* ---------- output a blocchi (come i passi a sinistra): info, una carta per priorità, pillola «n avvisi», setup e pressioni dietro scritte piccole ---------- */
 #results{ position:relative; display:flex; flex-direction:column; gap:14px; }
-.results-stage{ position:relative; }   /* la luce di «Mostra i consigli» si ferma attorno a questo, non alle scritte sotto */
+.results-stage{ position:relative; }
 #results-content > * + *{ margin-top:14px; }
 #results-content > .blocco{ margin-bottom:0; }
 .blocco.tier{ margin-bottom:0; }
@@ -1094,6 +1095,7 @@
   --pill-giallo:70%;         /* pillola «n avvisi»: quanto giallo c'è nello sfondo (valore messo da Vale) */
   --pill-vetro:25%;          /* pillola: quanto lascia passare lo sfondo della pagina (valore messo da Vale) */
   --pill-giallo-attiva:75%;  /* la stessa pillola quando è premuta (un po' più gialla) */
+  --avviso-giallo:30%;       /* pillole gialle in alto (conferma, domanda del report, alternative): meno gialle della pillola «n avvisi» perché hanno più testo */
   --riga-giallo:20%;         /* righe evidenziate dalla pillola: giallo leggero dentro (meno della pillola) */
 }
 /* pillola gialla «n avvisi»: vetro giallino poco trasparente, bordo sottile e glow giallo esterno (box-shadow); il resto del vetro (quanto lascia passare lo sfondo)
@@ -1103,7 +1105,7 @@
   display:flex; align-items:center; gap:8px; width:fit-content; font:inherit; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer;
   padding:8px 16px 8px 12px; border-radius:999px;
   background:color-mix(in srgb, var(--gc) var(--pill-giallo), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent));
-  border:1px solid color-mix(in srgb, var(--gc) 1%, transparent);
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent);   /* bordino leggero come i bottoni principali (--bordo-btn) */
   -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
   --ombra:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.3);   /* ombra portata sotto + filo di luce sul bordo alto: la pillola sembra staccata dal piano */
   box-shadow:var(--ombra);   /* niente glow da ferma: solo l'ombra che la stacca dal piano; il glow compare solo nei 3 battiti iniziali (avvisiLampi) */
@@ -1115,6 +1117,8 @@
 .avvisi-pill.fluttuante:active{ transform:translateY(-1px) scale(.97); }
 .avvisi-pill svg{ flex:none; color:var(--gc); }
 .avvisi-pill:active{ transform:scale(.97); }
+/* glow leggero solo al passaggio del mouse, al tocco e quando la pillola è accesa (per i battiti iniziali vale avvisiLampi) */
+.avvisi-pill:hover, .avvisi-pill:active, .avvisi-pill.attiva{ box-shadow:0 0 14px 2px color-mix(in srgb, var(--gc) 55%, transparent), var(--ombra); }
 .avvisi-pill.attiva{ background:color-mix(in srgb, var(--gc) var(--pill-giallo-attiva), color-mix(in srgb, var(--surface) var(--pill-vetro), transparent)); }
 .avvisi-pill:focus-visible{ outline:2px solid color-mix(in srgb, var(--text) 55%, transparent); outline-offset:3px; }
 .avvisi-pill.lampeggia{ animation:avvisiLampi calc(.4s * var(--slow)) ease-in-out 3; }
@@ -1138,3 +1142,23 @@
 .blocco-info{ transition:opacity calc(.4s * var(--slow)) ease, filter calc(.4s * var(--slow)) ease; }
 .avvisi-attivi .blocco-info{ opacity:.3; filter:grayscale(1); }
 @media (prefers-reduced-motion: reduce){ .azione, .azione::after, .blocco-info{ transition:none; } }
+
+/* ---------- TUTTI i bottoni cliccabili «sospesi» (regola di Vale): ombra portata sotto + filo di luce in alto (--ombra-btn), alzati di 2px (--alza-btn) e bordino leggero (--bordo-btn).
+   I bottoni scelta, «Mostra i consigli» e le pillole di avviso lo hanno già (vicino a .choice-btn e .avvisi-pill). Qui: gli altri. Restano scritte e non bottoni: le scritte piccole
+   sottolineate (.link-sez, .testo-bottoni), le intestazioni a tendina (.facolt-testa, .principio-testa) e gli slider. Per togliere l'effetto basta cancellare questo blocco. ---------- */
+/* bottoni che prima erano solo un contorno: ora sono di vetro come quelli delle scelte */
+.perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma, .setup-scarica:disabled{
+  background:color-mix(in srgb, var(--surface-2) 40%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  border-color:color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
+}
+.perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma, .setup-scarica,
+.calc-btn, .fuel-chiudi, .curva-chip, .testo-invia, .wheel-btn, .wheel-glow, .pc-motore-btn, .cambia-label{
+  box-shadow:var(--ombra-btn); translate:var(--alza-btn);
+}
+.setup-conferma.da-confermare{ box-shadow:0 0 14px var(--luce, rgba(255,255,255,.25)), var(--ombra-btn); background:var(--accent); }
+.setup-scarica:not(:disabled){ border-color:color-mix(in srgb, var(--text) var(--bordo-btn), transparent); }
+.perc-btn:disabled{ box-shadow:none; }
+.wheel-btn.active-alta, .wheel-btn.active-bassa{ box-shadow:none; }   /* il bottone attivo è trasparente: la luce è quella di .wheel-glow */
+.wheel-glow{ box-shadow:0 0 0 1px var(--glow), 0 0 14px 3px color-mix(in srgb, var(--glow) 60%, transparent), var(--ombra-btn); }
+select.field.in-scheda ~ .cambia-label{ box-shadow:var(--ombra-btn); }
+@media (prefers-reduced-motion: reduce){ .perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma{ transition:none; } }
