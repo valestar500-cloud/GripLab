@@ -39,8 +39,18 @@ HTML, CSS e JavaScript senza framework né build step; l'unica dipendenza estern
 ```
 index.html            struttura della pagina
 style.css             stile "liquid glass", tema scuro automatico
-script.js             stato, motore dei consigli, interfaccia
-data/                 tutta la conoscenza, in JSON
+js/                   la logica, divisa in 11 file caricati in ordine da index.html
+  01-stato.js            dati, costanti, stato, utilità
+  02-scelte.js           bottoni, condizioni, slider di stile e livello, tendine
+  03-schede.js           schede di piste e auto, loghi
+  04-motore.js           motore dei consigli e quantità in click
+  05-setup-utente.js     setup dell'utente, file di ACC, report
+  06-avvisi.js           modifiche a mano, regola del 30%, avvisi
+  07-risultati.js        disegno dei consigli e delle gomme
+  08-animazioni.js       passi, render, comparsa dei blocchi
+  09-carburante.js       calcolatore, finestre, appunti
+  10-chat.js             interprete del testo libero e chat
+  11-vetro-e-avvio.js    effetto vetro e avviodata/                 tutta la conoscenza, in JSON
   acc-setup-data.json    consigli, piste, auto, gomme, dizionario dell'interprete
   acc-auto-valori.json   range di click e valori reali per auto
   acc-auto-mappe.json    mappe motore per auto

@@ -40,7 +40,8 @@ carica('manifest.webmanifest')
 if None in (dati, valori, mappe, curve):
     print('\n'.join('ERRORE: ' + e for e in errori)); sys.exit(1)
 
-script = (RADICE / 'script.js').read_text(encoding='utf-8')
+# la logica è divisa in js/*.js (ex script.js): si controllano tutti i file, nell'ordine di caricamento
+script = '\n'.join(f.read_text(encoding='utf-8') for f in sorted((RADICE / 'js').glob('*.js')))
 
 # ---------- insiemi di riferimento ----------
 piste = [p['nome'] for p in dati['piste']]
@@ -87,7 +88,7 @@ for nota in dati['auto']['note_specifiche']:
 blocco = re.search(r'const INTERFACCE_PISTA = \{(.*?)\n\};', script, re.S)
 if blocco:
     for nome in re.findall(r"^  '([^']+)': \{", blocco.group(1), re.M):
-        if nome not in piste: err(f'script.js INTERFACCE_PISTA: «{nome}» non è una pista di acc-setup-data.json')
+        if nome not in piste: err(f'js/ INTERFACCE_PISTA: «{nome}» non è una pista di acc-setup-data.json')
     for nome in piste:
         if not re.search(r"^  '" + re.escape(nome) + r"': \{", blocco.group(1), re.M): avv(f'pista «{nome}» senza scheda in INTERFACCE_PISTA (usa la vista normale)')
 
@@ -166,9 +167,9 @@ for chiave, voce in valori['auto'].items():
             r = q['range_utile']
             if r.get('valore_min') is not None and r.get('valore_max') is not None and r['valore_min'] > r['valore_max']: err(f'acc-auto-valori.json: {chiave}/{nome}: range_utile al contrario')
 
-# ---------- 5. immagini citate in script.js ----------
+# ---------- 5. immagini citate nel codice (js/) ----------
 for percorso in sorted(set(re.findall(r"['\"`](assets/[^'\"`+$]*?\.[A-Za-z0-9]{2,4})['\"`]", script))):
-    if not (RADICE / percorso).exists(): err(f'script.js cita «{percorso}», che non esiste')
+    if not (RADICE / percorso).exists(): err(f'il codice in js/ cita «{percorso}», che non esiste')
 loghi = re.search(r'const LOGHI_MARCHE = \[(.*?)\n\];', script, re.S)
 if loghi:
     for file in re.findall(r"\],\s*'([^']+\.(?:svg|png|webp|jpg))'", loghi.group(1)) + re.findall(r"/,\s*'([^']+\.(?:svg|png|webp|jpg))'", loghi.group(1)):

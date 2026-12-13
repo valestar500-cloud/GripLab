@@ -27,7 +27,7 @@
 <main>
   <section class="panel" id="selectors">
     <button type="button" class="calc-btn" id="calc-btn" aria-label="Apri il calcolatore carburante" aria-expanded="false" aria-controls="fuel-overlay"><span class="calc-ico" aria-hidden="true"></span></button>
-    <!-- TEMPORANEO: appunti di lavoro (togliere con #note-overlay, .note-* in style.css e initNote in script.js) -->
+    <!-- TEMPORANEO: appunti di lavoro (togliere con #note-overlay, .note-* in style.css e initNote in js/09-carburante.js) -->
     <button type="button" class="calc-btn note-btn" id="note-btn" aria-label="Apri gli appunti di lavoro (temporaneo)" aria-expanded="false" aria-controls="note-overlay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></button>
 
     <div class="blocco blocco-condizioni">
@@ -229,7 +229,7 @@
 
     <h3>Da fare</h3>
     <ul>
-      <li><b>Ordine dei passi (in prova):</b> ora prima la fase (Frenata, Ingresso, Apex, Uscita, Altro), poi il problema; «Altro» = cordoli, cambio direzione, gomme (da confermare). Se non va bene: <code>ORDINE_FASE_PRIMA = false</code> in <code>script.js</code>.</li>
+      <li><b>Ordine dei passi (in prova):</b> ora prima la fase (Frenata, Ingresso, Apex, Uscita, Altro), poi il problema; «Altro» = cordoli, cambio direzione, gomme (da confermare). Se non va bene: <code>ORDINE_FASE_PRIMA = false</code> in <code>js/01-stato.js</code>.</li>
       <li><b>Curve a velocità media:</b> fatte (lenta &lt;110, media 110-170, veloce &gt;170); le priorità della media sono una prima bozza (ala P2, splitter e caster P3): da sistemare usando l'app. <b>Chicane:</b> da aggiungere più avanti, serve capire come si comporta l'auto.</li>
       <li><b>Profilo pilota:</b> da analizzare con calma (cosa cambia tra gli stili: solo le quantità o anche i parametri? come si crea? hai regole concrete?).</li>
       <li><b>Curve delle piste:</b> correggere la bozza <code>data/acc-curve-piste.json</code> (Monza, Imola, Misano), poi farla leggere all'interprete del testo.</li>
@@ -238,6 +238,16 @@
   </div>
 </div>
 
-<script src="script.js"></script>
+<script src="js/01-stato.js"></script>
+<script src="js/02-scelte.js"></script>
+<script src="js/03-schede.js"></script>
+<script src="js/04-motore.js"></script>
+<script src="js/05-setup-utente.js"></script>
+<script src="js/06-avvisi.js"></script>
+<script src="js/07-risultati.js"></script>
+<script src="js/08-animazioni.js"></script>
+<script src="js/09-carburante.js"></script>
+<script src="js/10-chat.js"></script>
+<script src="js/11-vetro-e-avvio.js"></script>
 </body>
 </html>
