@@ -690,7 +690,7 @@
   .setup-scarica:disabled{ background:transparent; border-color:var(--border); color:var(--muted); cursor:default; font-weight:500; }
   .setup-scarica[hidden], .setup-scarica-nota[hidden]{ display:none; }
   .setup-scarica-nota{ margin:8px 0 0; font-size:12px; color:var(--muted); line-height:1.45; }
-  .setup-carica{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
+  .setup-carica{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:32px; }   /* sotto i due bottoni tondi in alto a destra (calcolatrice e appunti), con due pillole non ci stanno di fianco */
   .setup-carica .setup-azzera{ margin-top:0; }
   .setup-esito{ font-size:12.5px; color:var(--muted); }
   .setup-esito.errore{ color:var(--text); }
@@ -1159,3 +1159,54 @@
 .wheel-glow{ box-shadow:0 0 0 1px var(--glow), 0 0 14px 3px color-mix(in srgb, var(--glow) 60%, transparent), var(--ombra-btn); }
 select.field.in-scheda ~ .cambia-label{ box-shadow:var(--ombra-btn); }
 @media (prefers-reduced-motion: reduce){ .perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma{ transition:none; } }
+
+/* ---------- Setup salvati (js/06b-salvati.js) ----------
+   Pillola «Salva setup» in basso (vetro, stile sospeso come «Mostra i consigli») e elenco dei setup salvati nel blocco «Hai già il tuo setup». */
+.salva-pill{
+  position:fixed; left:50%; translate:-50% 0; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); z-index:65;
+  display:flex; align-items:center; gap:10px; max-width:calc(100vw - 24px); padding:8px 8px 8px 18px; border-radius:999px; color:var(--text);
+  background:color-mix(in srgb, var(--surface) 62%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); box-shadow:0 8px 16px -3px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.22);
+  font-family:var(--font-body); font-size:13.5px;
+}
+.salva-testo{ white-space:nowrap; padding-right:4px; }
+.salva-pill[data-stato="fatto"]{ padding-right:18px; }
+.salva-ok, .salva-sec{
+  flex:none; border:none; border-radius:999px; padding:9px 18px; cursor:pointer; font-family:var(--font-body); font-weight:600; font-size:13.5px;
+  box-shadow:var(--ombra-btn); translate:var(--alza-btn); transition:transform calc(.12s * var(--slow)) ease, background calc(.15s * var(--slow)) ease;
+}
+.salva-ok{ background:var(--luce); color:var(--luce-text); }
+.salva-sec{ background:color-mix(in srgb, var(--text) 14%, transparent); color:var(--text); }
+.salva-sec:hover{ background:color-mix(in srgb, var(--text) 22%, transparent); }
+.salva-ok:active, .salva-sec:active{ transform:scale(.96); }
+.salva-chiudi{ flex:none; width:30px; height:30px; border:none; border-radius:50%; background:transparent; color:var(--muted); font-size:20px; line-height:1; cursor:pointer; }
+.salva-chiudi:hover{ color:var(--text); background:color-mix(in srgb, var(--text) 10%, transparent); }
+.salva-input{
+  flex:1; min-width:0; width:190px; font:inherit; font-size:14px; color:var(--text); padding:8px 14px; border-radius:999px;
+  background:color-mix(in srgb, var(--surface-2) 70%, transparent); border:1px solid color-mix(in srgb, var(--text) 14%, transparent);
+}
+.salva-input:focus{ outline:2px solid color-mix(in srgb, var(--luce) 70%, transparent); outline-offset:1px; }
+@media (max-width:860px){ .salva-pill{ bottom:calc(84px + env(safe-area-inset-bottom, 0px)); } }   /* a una colonna «Mostra i consigli» sta in basso: la pillola sta sopra */
+@media (max-width:420px){ .salva-input{ width:130px; } .salva-pill{ padding-left:14px; gap:8px; } }
+
+.salvati-lista{ display:flex; flex-direction:column; gap:10px; padding:2px 0 4px; }
+.salvati-vuoto{ margin:0; font-size:12.5px; line-height:1.5; color:var(--muted); }
+.salvato{ padding:10px 12px; border-radius:var(--radius-sm); background:color-mix(in srgb, var(--surface-2) 40%, transparent); border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); }
+.salvato.attuale{ border-color:color-mix(in srgb, var(--ok) 55%, transparent); }
+.salvato-testa{ display:flex; align-items:baseline; gap:8px; }
+.salvato-nome{ font-size:14px; }
+.salvato-badge{ font-size:11px; font-weight:600; color:var(--ok); }
+.salvato-data{ margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; }
+.salvato-meta{ margin-top:2px; font-size:12.5px; color:var(--muted); }
+.salvato-mancano{ margin-top:6px; font-size:12px; line-height:1.45; color:var(--muted); }
+.salvato-azioni{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.salvato-btn{
+  font:inherit; font-size:12.5px; color:var(--text); cursor:pointer; padding:5px 12px; border-radius:var(--radius-sm);
+  background:color-mix(in srgb, var(--surface-2) 40%, transparent); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent); box-shadow:var(--ombra-btn); translate:var(--alza-btn);
+}
+.salvato-btn:hover{ border-color:var(--accent); }
+.salvato-input{ width:100%; padding:4px 10px; border-radius:var(--radius-sm); font-weight:700; }
+@media (prefers-reduced-motion: reduce){ .salva-ok, .salva-sec{ transition:none; } }
+.salvato-tutti{ font:inherit; font-size:12px; color:var(--muted); background:transparent; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.salvato-tutti:hover{ color:var(--text); }

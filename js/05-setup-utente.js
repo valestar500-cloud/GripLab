@@ -39,6 +39,7 @@ function confermaPartenze(){
   if(!state.partenza[k]) state.partenza[k] = {};
   Object.keys(set).forEach(par => { if(state.partenza[k][par] === undefined) state.partenza[k][par] = set[par]; });
   saveState();
+  aggiornaPartenzaSalvata();   // la «Partenza» nell'elenco dei setup salvati si crea o si completa con i valori appena confermati
 }
 function partenzaSetup(par){
   const p = state.partenza && state.partenza[chiaveSetup()];
@@ -204,8 +205,8 @@ function nomeParametro(par){
   return nome + (m[2] === 'ant' ? ' anteriore' : ' posteriore');
 }
 // Parametri mostrati nel pannello: quelli dei consigli visibili, solo se il range dell'auto è compilato e coerente
-function parametriPannello(azioni){
-  const auto = getValoriAuto();
+function parametriPannello(azioni, autoOpt){
+  const auto = autoOpt || getValoriAuto();
   if(!auto) return [];
   const out = [];
   const aggiungi = n => {
@@ -342,7 +343,7 @@ function renderPannelloSetup(azioni){
     slider.addEventListener('change', ()=>{
       const nuovo = Number(slider.value);
       // finché il valore non è stato confermato con «Conferma i valori» (o letto da un file) è provvisorio: si può ritoccare senza domande
-      if(fermo === null || partenzaSetup(par) === null){ fermo = nuovo; return; }
+      if(fermo === null || partenzaSetup(par) === null){ fermo = nuovo; suggerisciSalvataggio(); return; }
       if(nuovo === fermo) return;
       chiediReport({ par, prima:fermo, nuovo, riga, slider, aggiorna, setFermo:v => { fermo = v; } });
     });
@@ -376,6 +377,7 @@ function renderPannelloSetup(azioni){
   const reset = el('button', 'setup-azzera', 'Azzera i valori');
   reset.type = 'button';
   reset.addEventListener('click', ()=>{
+    chiudiPartenzaSalvata();   // la vecchia «Partenza» resta tra i setup salvati ma non è più quella da completare
     if(state.setups) delete state.setups[chiave];
     if(state.registro) delete state.registro[chiave];
     if(state.partenza) delete state.partenza[chiave];
@@ -408,6 +410,7 @@ function leggiCampoSetup(d, def){
 }
 // Scrive nello stato i valori letti dal file per l'auto e la pista correnti (indici di click, come gli slider)
 function scriviSetupAcc(d, voce){
+  chiudiPartenzaSalvata();   // nuovi valori di partenza: la «Partenza» salvata prima non è più quella corrente
   if(state.registro) delete state.registro[chiaveSetup()];   // nuovi valori di partenza: il report ricomincia
   if(state.partenza) delete state.partenza[chiaveSetup()];
   const campi = VALORI_AUTO.meta.campi_setup_acc;
@@ -422,6 +425,7 @@ function scriviSetupAcc(d, voce){
     salvaSetupValore(par, v, 'partenza'); aggiornaSliderSetup(par); n++;
   });
   setupOriginale = { d, chiave:chiaveSetup(), auto:voce.auto_app, nome:nomeFileSetup };
+  aggiornaPartenzaSalvata();
   return { n, fuori };
 }
 
@@ -631,11 +635,13 @@ function applicaConsiglio(btn){
   const card = btn.closest('.azione');
   const chiave = card ? card.dataset.chiave : null;
   btn.disabled = true;
+  aggiornaPartenzaSalvata();   // prima della modifica: i valori di adesso sono il punto a cui poter tornare
   const prima = setupAttuale(par);
   registraModifica(par, prima, nuovo);
   salvaSetupValore(par, nuovo);
   aggiornaSliderSetup(par);
   { const sl = document.getElementById('setup-' + par); controllaSpostamento(par, prima, nuovo, sl ? sl.closest('.setup-riga') : null); }   // regola del 30% anche con i bottoni dei consigli
+  suggerisciSalvataggio();
   let fatto = false;
   const fine = ()=>{ if(fatto) return; fatto = true; if(chiave) seguiti.add(chiave); renderResults(); };
   if(!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ fine(); return; }

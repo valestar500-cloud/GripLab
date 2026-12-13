@@ -82,6 +82,7 @@ function animaGriglia(){
 
 function render(){
   showResults = false;
+  if(typeof controllaPillSalva === 'function') controllaPillSalva();
   renderCondizioniChoices();
   renderProblemaChoices();
   updateFaseVisibility();

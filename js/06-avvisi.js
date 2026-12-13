@@ -59,7 +59,7 @@ function chiediReport(ctx){
     }
     if(esito === 'si') registraModifica(par, prima, nuovo);
     setFermo(nuovo);
-    if(!silenzioso) controllaSpostamento(par, prima, nuovo, riga);
+    if(!silenzioso){ controllaSpostamento(par, prima, nuovo, riga); suggerisciSalvataggio(); }
   };
   wrap = creaPillolaTop('domanda-report-wrap', html, [
     { testo:'Sì', primario:true, azione:()=>chiudi('si') },
@@ -194,11 +194,13 @@ function initConsigliSetup(){
   content.addEventListener('click', e=>{
     const nb = e.target.closest('.nota-btn');
     if(nb){
+      aggiornaPartenzaSalvata();
       nb.dataset.cambi.split(';').forEach(c=>{
         const [par, v] = c.split(':'), prima = setupAttuale(par);
         registraModifica(par, prima, Number(v)); salvaSetupValore(par, Number(v)); aggiornaSliderSetup(par);
         const sl = document.getElementById('setup-' + par); controllaSpostamento(par, prima, Number(v), sl ? sl.closest('.setup-riga') : null);
       });
+      suggerisciSalvataggio();
       renderResults();
       return;
     }

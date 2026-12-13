@@ -28,6 +28,7 @@
 - Per le **21 auto con i range compilati** i consigli sono in click e unità reali ("−2 click, −12.600 N/m"), non solo "lieve/media/decisa".
 - **Imposti il tuo setup** con gli slider o **carichi il file JSON di ACC** (letto nel browser, non viene inviato da nessuna parte): il consiglio diventa "da X a Y", e i bottoni dei click applicano la modifica al valore.
 - **Report delle modifiche**: cosa hai cambiato, da quanto a quanto e perché, copiabile come testo. Puoi anche **scaricare il setup modificato** come file di ACC (da verificare in gioco).
+- **Setup salvati**: dopo una modifica puoi salvare il setup (con un nome o come v1, v2…) e tornare indietro più tardi; si salvano nel browser, con auto, pista e condizione.
 - **Avvisi**: valori anomali per la pista, parametri al limite, e un avviso quando sposti un solo parametro di molto invece di distribuire la modifica su leve diverse.
 
 Poi: calcolatore del carburante, tema chiaro e scuro automatico, animazioni che rispettano "riduci movimento".
@@ -46,6 +47,7 @@ js/                   la logica, divisa in 11 file caricati in ordine da index.h
   04-motore.js           motore dei consigli e quantità in click
   05-setup-utente.js     setup dell'utente, file di ACC, report
   06-avvisi.js           modifiche a mano, regola del 30%, avvisi
+  06b-salvati.js         setup salvati (pillola «Salva setup», elenco, carica)
   07-risultati.js        disegno dei consigli e delle gomme
   08-animazioni.js       passi, render, comparsa dei blocchi
   09-carburante.js       calcolatore, finestre, appunti

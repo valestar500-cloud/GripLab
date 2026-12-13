@@ -35,9 +35,11 @@
       <div class="step-label"><span class="txt">Hai già il tuo setup? (facoltativo)</span></div>
       <div class="setup-carica">
         <button type="button" class="setup-azzera" id="setup-file-btn">Carica il setup dal tuo PC</button>
+        <button type="button" class="setup-azzera" id="setup-salvati-btn" aria-expanded="false" aria-controls="salvati-corpo">Setup salvati</button>
         <input type="file" id="setup-file" accept=".json,application/json" hidden>
         <span class="setup-esito" id="setup-esito"></span>
       </div>
+      <div class="sez-corpo" id="salvati-corpo"><div class="sez-clip"><div class="salvati-lista" id="salvati-lista"></div></div></div>
     </div>
 
     <div class="step">
@@ -244,6 +246,7 @@
 <script src="js/04-motore.js"></script>
 <script src="js/05-setup-utente.js"></script>
 <script src="js/06-avvisi.js"></script>
+<script src="js/06b-salvati.js"></script>
 <script src="js/07-risultati.js"></script>
 <script src="js/08-animazioni.js"></script>
 <script src="js/09-carburante.js"></script>

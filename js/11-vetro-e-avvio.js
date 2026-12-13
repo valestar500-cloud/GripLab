@@ -143,6 +143,7 @@ function init(){
   const fileIn = document.getElementById('setup-file');
   document.getElementById('setup-file-btn').addEventListener('click', ()=> fileIn.click());
   fileIn.addEventListener('change', ()=>{ if(fileIn.files[0]) caricaSetupDaFile(fileIn.files[0]); fileIn.value = ''; });
+  initSalvati();
   document.getElementById('show-btn').addEventListener('click', ()=>{ showResults = true; renderResults(); syncResultsGlow(); });
 }
 
