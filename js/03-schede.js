@@ -117,46 +117,64 @@ function apriSchedaDaPillola(box){
   ], { duration:DURATA_MORPH * SLOW, easing:'cubic-bezier(.45,0,.2,1)' });
 }
 
-// Posizione del motore. La pillola "aspirazione" (simbolo del motore + testo) si clicca: si apre una pillola più grande con la sagoma dell'auto
-// (assets/maschere/sagoma-auto.png, muso a sinistra) e il simbolo del motore vola dalla pillola piccola fino alla zona in cui sta il motore.
+// Posizione del motore. La pillola "aspirazione" (simbolo del motore + testo) si clicca: la pillola si allunga e mostra la sagoma dell'auto
+// (assets/maschere/sagoma-auto.png, muso a sinistra) e il simbolo del motore vola dall'intestazione fino alla zona in cui sta il motore.
 // Centro del simbolo sulla sagoma, in frazione di larghezza e altezza (stime a occhio: si regolano qui).
 const POSIZIONE_MOTORE = { anteriore:[0.2, 0.55], centrale:[0.69, 0.5], posteriore:[0.88, 0.5] };
 const SCALA_MOTORE_SAGOMA = 1.3;   // il simbolo del motore si ingrandisce di questo fattore quando arriva sulla sagoma (e torna a 1 nella pillola piccola)
 const SVG_FRECCIA_MOTORE = '<svg class="pc-freccia" viewBox="0 0 12 8" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg>';
-function htmlPannelloMotore(layout, etichetta){
+function htmlEspansioneMotore(layout, etichetta){
   const p = POSIZIONE_MOTORE[layout] || POSIZIONE_MOTORE.anteriore;
-  return '<div class="pc-motore-pan" aria-hidden="true"><div class="pc-motore-pan-in"><div class="pc-motore-box">'
-    + '<div class="pc-motore-car"><span class="pc-sagoma"></span><span class="pc-motore-target" style="left:' + (p[0] * 100) + '%; top:' + (p[1] * 100) + '%"></span></div>'
-    + '<span class="pc-motore-txt">' + escapeHtml(etichetta) + '</span></div></div></div>'
-    + '<span class="pc-motore-vola" aria-hidden="true">' + ICONA_MOTORE + '</span>';
+  return '<span class="pc-motore-esp" aria-hidden="true">'
+    + '<span class="pc-motore-car"><span class="pc-sagoma"></span><span class="pc-motore-target" style="left:' + (p[0] * 100) + '%; top:' + (p[1] * 100) + '%"></span></span>'
+    + '<span class="pc-motore-txt">' + escapeHtml(etichetta) + '</span></span>';
 }
-// Collega il clic della pillola del motore (dopo aver messo l'HTML della scheda nel DOM). Il simbolo "vola" è un clone sopra la scheda (non sta
-// dentro il pannello, che ha overflow nascosto): parte dalla posizione del simbolo nella pillola piccola e arriva sul punto della sagoma (e al contrario).
+// Collega il clic della pillola del motore (dopo aver messo l'HTML della scheda nel DOM). La pillola stessa si allunga (larghezza, altezza e raggio animati con
+// Web Animations tra le due misure: prima e dopo il cambio di classe) e mostra dentro la sagoma; l'altezza di .pc-attr-wrap segue, così la nota sotto scende
+// con la pillola. Il simbolo "vola" è un clone sopra la scheda: parte dalla posizione del simbolo nell'intestazione e arriva sul punto della sagoma (e al contrario).
 function initPannelloMotore(box){
   const wrap = box.querySelector('.pc-attr-wrap');
   if(!wrap) return;
-  const btn = wrap.querySelector('.pc-motore-btn'), pan = wrap.querySelector('.pc-motore-pan');
+  const btn = wrap.querySelector('.pc-motore-btn'), esp = btn && btn.querySelector('.pc-motore-esp');
   const vola = wrap.querySelector('.pc-motore-vola'), target = wrap.querySelector('.pc-motore-target');
   const ico = btn && btn.querySelector('.pc-ico-motore');
-  if(!btn || !pan || !vola || !ico || !target) return;
-  let anim = null;
+  if(!btn || !esp || !vola || !ico || !target) return;
+  let anims = [];
   vola.style.transform = 'scale(' + SCALA_MOTORE_SAGOMA + ')';   // posizione di riposo: sulla sagoma, ingrandito
   const centro = el => { const r = el.getBoundingClientRect(); return { x:r.left + r.width / 2, y:r.top + r.height / 2 }; };
+  const forma = () => { const c = getComputedStyle(btn); return { width:c.width, height:c.height, borderRadius:c.borderTopLeftRadius }; };
+  const altezzaWrap = () => wrap.getBoundingClientRect().height + 'px';
+  const imposta = a => { btn.classList.toggle('aperto', a); btn.setAttribute('aria-expanded', a ? 'true' : 'false'); esp.setAttribute('aria-hidden', a ? 'false' : 'true'); };
   const alterna = () => {
     const apri = !btn.classList.contains('aperto');
-    btn.classList.toggle('aperto', apri); pan.classList.toggle('aperto', apri);
-    btn.setAttribute('aria-expanded', apri ? 'true' : 'false'); pan.setAttribute('aria-hidden', apri ? 'false' : 'true');
-    if(anim){ anim.cancel(); anim = null; }
-    const w = wrap.getBoundingClientRect(), t = centro(target), p = centro(ico);
-    vola.style.left = (t.x - w.left - 11) + 'px'; vola.style.top = (t.y - w.top - 10) + 'px';
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || !vola.animate){
-      vola.classList.toggle('visibile', apri); ico.classList.toggle('volato', apri); return;
+    const ferma = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !btn.animate;
+    anims.forEach(a => a.cancel()); anims = [];
+    if(ferma){
+      imposta(apri); vola.classList.toggle('visibile', apri); ico.classList.toggle('volato', apri);
+      if(apri){ const w = wrap.getBoundingClientRect(), t = centro(target); vola.style.left = (t.x - w.left - 11) + 'px'; vola.style.top = (t.y - w.top - 10) + 'px'; }
+      return;
     }
+    // misure prima e dopo (il layout finale c'è subito: le animazioni partono dopo)
+    const prima = { f:forma(), h:altezzaWrap(), p:centro(ico), t:centro(target) };
+    imposta(apri);
+    const dopo = { f:forma(), h:altezzaWrap(), p:centro(ico), t:centro(target) };
+    if(!apri) imposta(true);   // durante la chiusura il contenuto resta visibile; si toglie a fine animazione
+    const w = wrap.getBoundingClientRect(), t = apri ? dopo.t : prima.t, p = apri ? prima.p : dopo.p;
+    vola.style.left = (t.x - w.left - 11) + 'px'; vola.style.top = (t.y - w.top - 10) + 'px';
     vola.classList.add('visibile'); ico.classList.add('volato');
+    const durata = (apri ? 800 : 600) * SLOW, easing = 'cubic-bezier(.45,0,.2,1)';
     const da = 'translate(' + (p.x - t.x) + 'px,' + (p.y - t.y) + 'px) scale(1)', a = 'translate(0px,0px) scale(' + SCALA_MOTORE_SAGOMA + ')';
-    anim = vola.animate(apri ? [{ transform:da }, { transform:a }] : [{ transform:a }, { transform:da }],
-      { duration:(apri ? 800 : 600) * SLOW, easing:'cubic-bezier(.45,0,.2,1)' });
-    anim.onfinish = () => { if(!btn.classList.contains('aperto')){ vola.classList.remove('visibile'); ico.classList.remove('volato'); } };
+    const aVola = vola.animate(apri ? [{ transform:da }, { transform:a }] : [{ transform:a }, { transform:da }], { duration:durata, easing });
+    const aPillola = btn.animate([prima.f, dopo.f], { duration:durata, easing, fill:'forwards' });
+    const aWrap = wrap.animate([{ height:prima.h }, { height:dopo.h }], { duration:durata, easing, fill:'forwards' });
+    anims = [aVola, aPillola, aWrap];
+    let chiuso = false;   // a fine animazione (o dopo un timeout di sicurezza, come altrove) si toglie lo stato provvisorio
+    const fine = () => {
+      if(chiuso) return; chiuso = true;
+      if(!apri){ imposta(false); vola.classList.remove('visibile'); ico.classList.remove('volato'); }
+      aPillola.cancel(); aWrap.cancel();
+    };
+    aPillola.onfinish = fine; setTimeout(fine, durata + 120);
   };
   btn.addEventListener('click', alterna);
   btn.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); alterna(); } });
@@ -174,13 +192,15 @@ function htmlSchedaAuto(autoInfo, cfg){
     h += '<div class="pc-logo pc-el" style="--logo-marca:url(\'assets/' + escapeHtml(encodeURI(voceLogo[1])) + '\'); --logo-scala:' + scala + '"></div>';
   }
   h += '<h4 class="pc-titolo pc-el">' + escapeHtml(autoInfo.nome) + '</h4>';
-  // categoria e motore (aspirazione): la seconda si clicca e mostra dove sta il motore (htmlPannelloMotore)
+  // categoria e motore (aspirazione): la seconda si clicca e mostra dove sta il motore (htmlEspansioneMotore)
   const etichettaMotore = autoInfo.aspirazione || layoutLabel;
   const testoMotore = layoutLabel.charAt(0).toUpperCase() + layoutLabel.slice(1);
   h += '<div class="pc-attr-wrap"><ul class="pc-attributi">';
   if(autoInfo.categoria) h += '<li class="pc-el"><span class="pc-k">categoria</span> : <span class="pc-v">' + escapeHtml(autoInfo.categoria) + '</span></li>';
-  h += '<li class="pc-el pc-con-icona pc-motore-btn" role="button" tabindex="0" aria-expanded="false" title="Mostra dove sta il motore"><span class="pc-k pc-k-icona pc-ico-motore" aria-hidden="true">' + ICONA_MOTORE + '</span><span class="pc-v">' + escapeHtml(etichettaMotore) + '</span>' + SVG_FRECCIA_MOTORE + '</li>';
-  h += '</ul>' + htmlPannelloMotore(autoInfo.layout, testoMotore) + '</div>';
+  h += '<li class="pc-el pc-con-icona pc-motore-btn" role="button" tabindex="0" aria-expanded="false" title="Mostra dove sta il motore">'
+    + '<span class="pc-motore-testa"><span class="pc-k pc-k-icona pc-ico-motore" aria-hidden="true">' + ICONA_MOTORE + '</span><span class="pc-v">' + escapeHtml(etichettaMotore) + '</span>' + SVG_FRECCIA_MOTORE + '</span>'
+    + htmlEspansioneMotore(autoInfo.layout, testoMotore) + '</li>';
+  h += '</ul><span class="pc-motore-vola" aria-hidden="true">' + ICONA_MOTORE + '</span></div>';
   h += '<p class="pc-testo pc-nota pc-el">' + escapeHtml(autoInfo.nota) + '</p>';
   return h + '</div>';
 }

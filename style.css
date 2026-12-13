@@ -289,24 +289,21 @@
   .pc-attributi li.pc-con-icona{ gap:5px; padding-block:3px; }
   .pc-k-icona{ display:block; line-height:0; }
   .pc-k-icona svg{ display:block; }
-  /* posizione del motore: la pillola con il simbolo del motore si clicca e apre una pillola più grande con la sagoma dell'auto; il simbolo vola sul punto del motore */
+  /* posizione del motore: la pillola con il simbolo del motore si clicca e SI ALLUNGA (JS: larghezza, altezza e raggio animati) mostrando la sagoma dell'auto; il simbolo vola sul punto del motore */
   .pc-attr-wrap{ grid-area:attributi; justify-self:start; position:relative; display:flex; flex-direction:column; align-items:flex-start; }
-  .pc-attr-wrap .pc-attributi{ grid-area:auto; }
-  .pc-motore-btn{ cursor:pointer; transition:background calc(.2s * var(--slow)) ease, border-color calc(.2s * var(--slow)) ease; }
+  .pc-attr-wrap .pc-attributi{ grid-area:auto; align-items:flex-start; }
+  .pc-attr-wrap .pc-attributi li{ min-height:28px; }   /* categoria e motore chiusi alti uguale; quando il motore si allunga la categoria non si stira */
+  .pc-attributi li.pc-motore-btn{ display:block; padding-block:0; overflow:hidden; border-radius:16px; cursor:pointer; transition:background calc(.2s * var(--slow)) ease, border-color calc(.2s * var(--slow)) ease; }
+  .pc-attributi li.pc-motore-btn.aperto{ border-radius:22px; }
   .pc-motore-btn:hover, .pc-motore-btn.aperto{ background:rgba(255,255,255,.18) !important; border-color:rgba(255,255,255,.42) !important; }
   .pc-motore-btn:focus-visible{ outline:2px solid rgba(255,255,255,.7); outline-offset:2px; }
+  .pc-motore-testa{ display:flex; align-items:center; justify-content:center; gap:5px; min-height:26px; }
   .pc-motore-btn .pc-freccia{ flex:none; margin-left:2px; opacity:.8; transition:transform calc(.3s * var(--slow)) ease; }
   .pc-motore-btn.aperto .pc-freccia{ transform:rotate(180deg); }
   .pc-ico-motore.volato{ opacity:0; }
-  .pc-motore-pan{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows calc(.55s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.3s * var(--slow)) ease; }
-  .pc-motore-pan.aperto{ grid-template-rows:1fr; opacity:1; }
-  .pc-motore-pan-in{ min-height:0; overflow:hidden; }
-  .pc-motore-box{
-    margin-top:6px; padding:8px 20px 7px; border-radius:22px; display:flex; flex-direction:column; align-items:center; gap:3px;
-    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.28); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
-  }
-  .pc-motore-car{ position:relative; width:134px; height:37px; }
+  .pc-motore-esp{ display:none; flex-direction:column; align-items:center; gap:3px; padding:4px 8px 9px; }
+  .pc-motore-btn.aperto .pc-motore-esp{ display:flex; }
+  .pc-motore-car{ position:relative; display:block; width:134px; height:37px; }
   .pc-sagoma{ position:absolute; inset:0; background-color:#fff; opacity:.9; -webkit-mask:url('assets/maschere/sagoma-auto.png') center / 100% 100% no-repeat; mask:url('assets/maschere/sagoma-auto.png') center / 100% 100% no-repeat; }
   .pc-motore-target{ position:absolute; width:0; height:0; }
   .pc-motore-txt{ font-family:'Sofia Sans Condensed', var(--font-display), sans-serif; font-weight:600; font-size:14px; letter-spacing:.01em; text-shadow:none; opacity:.9; }
@@ -1152,7 +1149,7 @@
   border-color:color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
 }
 .perc-btn, .nota-btn, .report-btn, .ripresenta-btn, .setup-azzera, .setup-pista-btn, .setup-conferma, .setup-scarica,
-.calc-btn, .fuel-chiudi, .curva-chip, .testo-invia, .wheel-btn, .wheel-glow, .pc-motore-btn, .cambia-label{
+.calc-btn, .fuel-chiudi, .curva-chip, .testo-invia, .wheel-btn, .wheel-glow, .cambia-label{
   box-shadow:var(--ombra-btn); translate:var(--alza-btn);
 }
 .setup-conferma.da-confermare{ box-shadow:0 0 14px var(--luce, rgba(255,255,255,.25)), var(--ombra-btn); background:var(--accent); }
