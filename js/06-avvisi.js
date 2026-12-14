@@ -103,6 +103,20 @@ function avvisiSetupDaMostrare(){
   const cfg = DATA.valori_minimi_consigliati, auto = getValoriAuto();
   if(!cfg || !auto) return [];
   const out = [];
+  // regole di limiti_stile con avviso (oggi: ARB posteriore oltre metà range, per qualsiasi stile e problema, non per le GT4)
+  const ls = DATA.limiti_stile;
+  if(ls && !(ls.escludi_categorie || []).includes(state.categoria)){
+    ls.regole.forEach(r=>{
+      if(!r.avviso_alla_conferma || r.posizione_max == null || !regolaStileApplicabile(r)) return;
+      const p = auto.parametri[r.parametro];
+      if(!p || !p.compilato || p.non_disponibile || p.incongruenza || p.indice_max == null) return;
+      const cur = setupAttuale(r.parametro), massimo = p.indice_min + Math.floor(r.posizione_max * (p.indice_max - p.indice_min) + 1e-9);
+      if(cur === null || cur <= massimo) return;
+      const chiave = chiaveSetup() + '|' + r.id;
+      if(state.avvisiLetti && state.avvisiLetti[chiave] === cur) return;
+      out.push({ chiave, cur, testo: r.nota.replace('{valore}', testoValore(p, cur)).replace('{obiettivo}', testoValore(p, massimo)) });
+    });
+  }
   cfg.regole.forEach(r=>{
     if(!r.avviso_alla_conferma || !regolaMinimoApplicabile(r, auto)) return;
     const p = auto.parametri[r.parametro];

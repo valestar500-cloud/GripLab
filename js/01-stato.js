@@ -34,13 +34,17 @@ const PROBLEMI_PER_GRUPPO = {
   uscita: ['sottosterzo_curva', 'sovrasterzo_curva'],
   altro: ['instabile_sui_cordoli', 'fatica_cambio_direzione', 'temperatura_gomme']
 };
-// Stile di guida: slider a 5 posizioni. `verso` = di quanti livelli (lieve/media/decisa) si sposta la quantità dei consigli di sotto e sovrasterzo
-// (negativo = auto più stabile, positivo = auto che ruota); `colore` = colore della posizione (tacca, cursore, alone): azzurro e rosso/arancione
-// sono quelli dei simboli di priorità (--prio4, --prio1, --prio2). Gli id 'sicuro', 'neutro' e 'aggressivo' sono quelli salvati dalla vecchia versione a 3 bottoni.
+// Stile di guida: slider a 4 posizioni (14/12/2026: tolto «Neutro», che non voleva dire niente; si parte da Prudente). Lo stile agisce con i LIMITI
+// sul consiglio di alcuni parametri (dati: `limiti_stile`, `limiteStileParametro` in 05-setup-utente.js), solo in sotto e sovrasterzo in curva.
+// `verso` = di quanti livelli (lieve/media/decisa) si sposterebbe la quantità (negativo = auto più stabile, positivo = auto che ruota): oggi spento
+// (`STILE_SPOSTA_QUANTITA`), gli altri parametri seguono il modello standard. `colore` = colore della posizione (tacca, cursore, alone): azzurro e
+// rosso/arancione sono quelli dei simboli di priorità (--prio4, --prio1, --prio2). Gli id 'sicuro' e 'aggressivo' sono quelli salvati dalle versioni vecchie;
+// un 'neutro' salvato diventa 'prudente' (`loadState`).
+const STILE_SPOSTA_QUANTITA = false;
+const STILE_PREDEFINITO = 'prudente';
 const PREFERENZE = [
   { id:'sicuro',     label:'Sicuro',     verso:-2, colore:'var(--prio4)',  desc:'Auto molto stabile e prevedibile, anche a costo di un po\' di sottosterzo.' },
   { id:'prudente',   label:'Prudente',   verso:-1, colore:'var(--ok)',     desc:'Auto stabile, con un leggero margine di sicurezza.' },
-  { id:'neutro',     label:'Neutro',     verso:0,  colore:'#ffffff',       desc:'Nessuna preferenza: i consigli restano quelli standard.' },
   { id:'grintoso',   label:'Grintoso',   verso:1,  colore:'var(--prio2)',  desc:'Auto che ruota volentieri, con un po\' di margine.' },
   { id:'aggressivo', label:'Aggressivo', verso:2,  colore:'var(--prio1)',  desc:'Auto molto reattiva che ruota subito, anche a costo di meno stabilità.' }
 ];
@@ -68,7 +72,7 @@ const CATEGORIE = [
 ];
 const LIVELLI = ['lieve','media','decisa'];
 
-let state = { problema:null, gruppo:'', fase:null, velocita_curva:'', curva:'', sottocaso:null, pista:'', auto:'', preferenza:'neutro', livello:'professionista', categoria:'GT3',
+let state = { problema:null, gruppo:'', fase:null, velocita_curva:'', curva:'', sottocaso:null, pista:'', auto:'', preferenza:'prudente', livello:'professionista', categoria:'GT3',
   setups:{},
   carburante:{ durata:{ h:'', m:'' }, giri:{ n:'' }, giro:{ m:'', s:'', d:'' }, consumo:'' },
   gomme:{ ant_sx:'', ant_dx:'', post_sx:'', post_dx:'' },
@@ -88,6 +92,7 @@ function loadState(){
   try{
     const saved = JSON.parse(localStorage.getItem('acc-setup-state') || '{}');
     state = Object.assign(state, saved);
+    if(!PREFERENZE.some(p => p.id === state.preferenza)) state.preferenza = STILE_PREDEFINITO;   // 'neutro' (tolto) o valore sconosciuto
   }catch(e){ /* niente di salvato, si riparte dai default */ }
 }
 function saveState(){

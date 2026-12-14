@@ -4554,6 +4554,194 @@
     "ride_height_post": { "unita": "mm", "lieve": 2, "media": 4, "decisa": 6 },
     "brake_bias": { "unita": "%", "lieve": 0.5, "media": 1, "decisa": 2, "nota": "lieve 0,5% provvisorio: Vale non è sicuro che abbia senso" }
   },
+  "limiti_stile": {
+    "descrizione": "Limiti sul consiglio per stile di guida (richiesta di Vale, 14/12/2026). Valgono SOLO nei problemi di sotto e sovrasterzo in curva, solo con il setup impostato (servono i valori dell'utente) e non per le GT4 (da confermare). Un limite NON porta il valore a un obiettivo: il consiglio non spinge il parametro oltre il limite; se l'utente e' gia' oltre, il consiglio resta fermo e passa in 'Gia' al limite'. Soglie come posizione nel range di click (0-1): posizione_min = almeno, posizione_max = al massimo (arrotondate al click verso l'interno della fascia). Campi di una regola: parametro, stili (se manca valgono tutti), solo_piste_veloci / escludi_piste_veloci (piste in piste_veloci), escludi_layout (posizione del motore), avviso_alla_conferma (pillola gialla con Va bene, vale per qualsiasi problema e stile). Regole sul rake (tipo 'rake', parametro ride_height_post): zone in mm, rake = click altezza posteriore - click altezza anteriore (1 mm = 1 click: per la McLaren 720S, che parte con rake di base, conta il click e non il valore fisico), zona per posizione del motore, entrambi gli estremi sono limiti. Fasce rake di Vale: anteriore 15-25 (bassa 15-18, alta 22-25), posteriore 10-15 (bassa 10-12, alta 13-15), centrale 0-11 (bassa 0-3, media 4-6, alta 7-11). Se piu' regole riguardano lo stesso parametro vale la piu' stretta. L'ala non e' un limite: con lo stile Sicuro l'ala consigliata sale (ala_consigliata_sicuro). Un setup di partenza della 488 provato in pista da Vale e' alla base delle soglie, da verificare sulle altre auto con i setup della repo.",
+    "solo_problemi": [
+      "sottosterzo_curva",
+      "sovrasterzo_curva"
+    ],
+    "escludi_categorie": [
+      "GT4"
+    ],
+    "piste_veloci": [
+      "Monza",
+      "Paul Ricard",
+      "Watkins Glen"
+    ],
+    "ala_consigliata_sicuro": {
+      "quota_range": 0.1,
+      "click_minimi": 1,
+      "nota": "Stile sicuro: ala di {n} click in più rispetto al livello della pista."
+    },
+    "testi": {
+      "oltre": "Per lo stile «{stile}» il tuo valore ({valore}) è già oltre il limite consigliato ({limite}): non spingerlo ancora.",
+      "al_limite": "Per lo stile «{stile}» il tuo valore ({valore}) è già al limite consigliato ({limite}).",
+      "parziale": "fermato dallo stile «{stile}» a {limite} (arrivi a {a}).",
+      "limite_min": "almeno il {x} del range",
+      "limite_max": "al massimo il {x} del range",
+      "limite_rake": "rake {a}-{b} mm"
+    },
+    "regole": [
+      {
+        "id": "precarico_sicuro",
+        "parametro": "precarico_differenziale",
+        "stili": [
+          "sicuro"
+        ],
+        "posizione_min": 0.4
+      },
+      {
+        "id": "precarico_prudente",
+        "parametro": "precarico_differenziale",
+        "stili": [
+          "prudente"
+        ],
+        "posizione_min": 0.3
+      },
+      {
+        "id": "precarico_grintoso",
+        "parametro": "precarico_differenziale",
+        "stili": [
+          "grintoso"
+        ],
+        "posizione_min": 0.15,
+        "posizione_max": 0.3
+      },
+      {
+        "id": "precarico_aggressivo",
+        "parametro": "precarico_differenziale",
+        "stili": [
+          "aggressivo"
+        ],
+        "posizione_max": 0.15
+      },
+      {
+        "id": "rake_sicuro_prudente",
+        "tipo": "rake",
+        "parametro": "ride_height_post",
+        "stili": [
+          "sicuro",
+          "prudente"
+        ],
+        "zone": {
+          "anteriore": [
+            15,
+            18
+          ],
+          "centrale": [
+            4,
+            6
+          ],
+          "posteriore": [
+            10,
+            12
+          ]
+        }
+      },
+      {
+        "id": "rake_aggressivo",
+        "tipo": "rake",
+        "parametro": "ride_height_post",
+        "stili": [
+          "aggressivo"
+        ],
+        "zone": {
+          "anteriore": [
+            22,
+            25
+          ],
+          "centrale": [
+            7,
+            11
+          ],
+          "posteriore": [
+            13,
+            15
+          ]
+        }
+      },
+      {
+        "id": "bumpstop_ant_sicuro",
+        "parametro": "bump_stop_range_ant",
+        "stili": [
+          "sicuro"
+        ],
+        "posizione_max": 0
+      },
+      {
+        "id": "bumpstop_ant_prudente",
+        "parametro": "bump_stop_range_ant",
+        "stili": [
+          "prudente"
+        ],
+        "posizione_max": 0.05
+      },
+      {
+        "id": "bumpstop_ant_minimo",
+        "parametro": "bump_stop_range_ant",
+        "stili": [
+          "grintoso",
+          "aggressivo"
+        ],
+        "escludi_piste_veloci": true,
+        "posizione_min": 0.05
+      },
+      {
+        "id": "bumpstop_ant_piste_veloci",
+        "parametro": "bump_stop_range_ant",
+        "solo_piste_veloci": true,
+        "posizione_max": 0.05
+      },
+      {
+        "id": "bumpstop_post_sicuro",
+        "parametro": "bump_stop_range_post",
+        "stili": [
+          "sicuro"
+        ],
+        "escludi_layout": [
+          "anteriore"
+        ],
+        "posizione_min": 0.75
+      },
+      {
+        "id": "arb_post_sicuro_prudente",
+        "parametro": "arb_post",
+        "stili": [
+          "sicuro",
+          "prudente"
+        ],
+        "posizione_max": 0.3
+      },
+      {
+        "id": "arb_post_piste_veloci",
+        "parametro": "arb_post",
+        "solo_piste_veloci": true,
+        "posizione_max": 0.3
+      },
+      {
+        "id": "arb_post_tetto",
+        "parametro": "arb_post",
+        "posizione_max": 0.5,
+        "avviso_alla_conferma": true,
+        "nota": "La tua barra posteriore ({valore}) è oltre la metà del range: è un valore insolito, meglio non superare {obiettivo}."
+      },
+      {
+        "id": "arb_ant_sicuro_prudente",
+        "parametro": "arb_ant",
+        "stili": [
+          "sicuro",
+          "prudente"
+        ],
+        "posizione_min": 0.5
+      },
+      {
+        "id": "arb_ant_piste_veloci",
+        "parametro": "arb_ant",
+        "solo_piste_veloci": true,
+        "posizione_min": 0.5
+      }
+    ]
+  },
   "valori_minimi_consigliati": {
     "descrizione": "Campi di una regola: valore_min (valore fisico) oppure posizione_min (frazione del range), escludi_auto, escludi_categorie, aero_livello_max (solo piste con ala <= N su 5), blocca_riduzione (default si: il consiglio di ridurre non scende sotto il minimo), avviso_alla_conferma (pillola con Va bene quando l'utente conferma i valori; {valore} = valore attuale, {obiettivo} = minimo). Il bumpstop range posteriore almeno al 50% su piste con ala <= 3/5 e' solo un avviso (decisione di Vale 12/12/2026, esclusa la categoria GT4: da confermare). Con il setup impostato dall'utente: se il valore fisico di un parametro e' sotto il minimo consigliato e il consiglio e' di ridurlo, il consiglio non lo porta sotto il minimo; se l'utente e' gia' sotto (o al minimo) il consiglio passa nel gruppo 'Gia' al limite' con la nota della regola ({valore} = valore attuale). Valori fisici nell'unita' del parametro. escludi_auto: nome come nell'app. Regola di Vale (12/12/2026): il toe posteriore sotto +0,05 gradi e' un valore anomalo e il sottosterzo si gestisce con altri parametri, per tutte le auto tranne la Ford Mustang GT3 (la tiene attorno a -0,05). 'Per tutte' e' applicato anche alle GT4 con il toe posteriore compilato (da confermare con Vale).",
     "regole": [

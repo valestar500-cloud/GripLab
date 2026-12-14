@@ -33,6 +33,12 @@ function htmlAlaConsigliata(){
     let idx = q.indice_min + Math.ceil(livEff / 5 * span - 1e-9);
     if(q.limite_pratico_min != null) idx = Math.max(idx, q.limite_pratico_min);
     idx = Math.min(q.indice_max, idx);
+    // stile Sicuro (dati: limiti_stile.ala_consigliata_sicuro): qualche click di ala in più rispetto al livello della pista (circa il 10% del range)
+    const cfgAla = DATA.limiti_stile && DATA.limiti_stile.ala_consigliata_sicuro;
+    if(cfgAla && state.preferenza === 'sicuro' && limitiStileAttivi()){
+      const piu = Math.min(q.indice_max, idx + Math.max(cfgAla.click_minimi, Math.round(cfgAla.quota_range * span))) - idx;
+      if(piu > 0){ idx += piu; nota = cfgAla.nota.replace('{n}', piu); }
+    }
     valore = '<div class="ala-valore"><b>' + escapeHtml(testoValore(q, idx)) + '</b><span>/ ' + escapeHtml(testoValore(q, q.indice_max)) + '</span></div>';
   } else if(info && info.nome){
     nota = 'Livello ' + livEff + ' su 5: il range dell\'ala di questa auto non è ancora disponibile, quindi niente valore in click.';
@@ -219,7 +225,7 @@ function renderResults(){
   const autoInfo = getAutoInfo(state.auto);
   if(autoInfo) chips.push('<span class="chip">'+escapeHtml(autoInfo.nome || ('Motore ' + autoInfo.layout))+'</span>');
   if(nascostiLivello.length) chips.push('<span class="chip">Livello: ' + escapeHtml((LIVELLI_PILOTA[indiceLivelloPilota()] || {label:''}).label.toLowerCase()) + '</span>');
-  if(state.preferenza && state.preferenza!=='neutro') chips.push('<span class="chip">Preferenza: '+escapeHtml((PREFERENZE.find(p=>p.id===state.preferenza) || {label:state.preferenza}).label.toLowerCase())+'</span>');
+  if(limitiStileAttivi()) chips.push('<span class="chip">Preferenza: '+escapeHtml((PREFERENZE.find(p=>p.id===state.preferenza) || {label:state.preferenza}).label.toLowerCase())+'</span>');
   if(sintomo==='sottosterzo' || sintomo==='sovrasterzo'){
     chips.push('<span class="chip sym-'+sintomo+'">'+sintomo+'</span>');
   }
@@ -357,7 +363,8 @@ function renderResults(){
           noteLimite.push(pre + testoLimite(m));
         } else {
           tuttiBloccati = false;
-          if(m.parziale) noteLimite.push(pre + 'limitato dal range: ' + m.applicato + ' click invece di ' + m.richiesto + ' (arrivi al ' + (m.pratico != null ? 'minimo consigliato, ' + m.pratico : (m.regola ? 'minimo consigliato, ' + m.a : m.verso)) + ').');
+          if(m.parziale && m.stile) noteLimite.push(pre + testoParzialeStile(m));
+          else if(m.parziale) noteLimite.push(pre + 'limitato dal range: ' + m.applicato + ' click invece di ' + m.richiesto + ' (arrivi al ' + (m.pratico != null ? 'minimo consigliato, ' + m.pratico : (m.regola ? 'minimo consigliato, ' + m.a : m.verso)) + ').');
         }
       });
       const notePista = a.notePista;

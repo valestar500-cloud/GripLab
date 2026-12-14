@@ -77,6 +77,35 @@ def controlla_piste(elenco, dove):
 controlla_piste(dati['regola_toe_velocita_punta'].get('piste'), 'regola_toe_velocita_punta.piste')
 for r in dati['valori_attesi_pista'].get('regole', []):
     controlla_piste(r.get('piste'), 'valori_attesi_pista')
+# limiti per stile di guida (limiti_stile): stili, piste, parametri, soglie e zone del rake
+ls = dati.get('limiti_stile')
+if ls:
+    controlla_piste(ls.get('piste_veloci'), 'limiti_stile.piste_veloci')
+    nomi_parametri = set()
+    for voce in valori['auto'].values(): nomi_parametri |= set(voce['parametri'])
+    ids_ls = set()
+    for r in ls.get('regole', []):
+        dove = f"limiti_stile/{r.get('id')}"
+        if r.get('id') in ids_ls: err(f'{dove}: id duplicato')
+        ids_ls.add(r.get('id'))
+        if r.get('parametro') not in nomi_parametri: err(f"{dove}: parametro «{r.get('parametro')}» non esiste in acc-auto-valori.json")
+        for s in r.get('stili', []):
+            if s not in ('sicuro', 'prudente', 'grintoso', 'aggressivo'): err(f'{dove}: stile «{s}» non valido')
+        for l in r.get('escludi_layout', []):
+            if l not in ('anteriore', 'centrale', 'posteriore'): err(f'{dove}: layout «{l}» non valido')
+        if r.get('tipo') == 'rake':
+            for l in ('anteriore', 'centrale', 'posteriore'):
+                z = r.get('zone', {}).get(l)
+                if not z or len(z) != 2 or z[0] > z[1]: err(f'{dove}: zona del rake «{l}» mancante o non valida')
+        else:
+            mn, mx = r.get('posizione_min'), r.get('posizione_max')
+            if mn is None and mx is None: err(f'{dove}: serve posizione_min o posizione_max')
+            for v in (mn, mx):
+                if v is not None and not 0 <= v <= 1: err(f'{dove}: soglia fuori da 0-1')
+            if mn is not None and mx is not None and mn > mx: err(f'{dove}: posizione_min maggiore di posizione_max')
+        if r.get('avviso_alla_conferma') and not r.get('nota'): err(f'{dove}: avviso_alla_conferma senza nota')
+    for chiave in ('oltre', 'al_limite', 'parziale', 'limite_min', 'limite_max', 'limite_rake'):
+        if chiave not in ls.get('testi', {}): err(f'limiti_stile.testi: manca «{chiave}»')
 for nota in dati['auto']['note_specifiche']:
     for chiave in ('aero_minimo_per_pista',):
         if isinstance(nota.get(chiave), dict): controlla_piste(nota[chiave].keys(), f"{nota['auto']}.{chiave}")

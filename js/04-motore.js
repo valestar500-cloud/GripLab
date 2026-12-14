@@ -171,7 +171,7 @@ function computeAdjusted(azione, sintomo){
   }
 
   const prefStile = PREFERENZE.find(p=>p.id===state.preferenza);
-  if(prefStile && prefStile.verso !== 0 && sintomo && (sintomo==='sottosterzo' || sintomo==='sovrasterzo')){
+  if(STILE_SPOSTA_QUANTITA && prefStile && prefStile.verso !== 0 && sintomo && (sintomo==='sottosterzo' || sintomo==='sovrasterzo')){
     // sicuro/prudente = auto stabile (più sottosterzo), grintoso/aggressivo = auto che ruota (più sovrasterzo); le posizioni estreme spostano di 2 livelli, le intermedie di 1
     const vuoleSovrasterzo = prefStile.verso > 0, n = Math.abs(prefStile.verso);
     if(sintomo==='sottosterzo'){

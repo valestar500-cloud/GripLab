@@ -102,8 +102,65 @@ function minimoRegola(par, p){
   const idx = indiceMinimoRegola(r, p);
   return idx === null ? null : { idx, regola:r };
 }
+// ---- Limiti per stile di guida (dati: limiti_stile, richiesta di Vale 14/12/2026) ----
+// Lo stile scelto (Sicuro, Prudente, Grintoso, Aggressivo) mette limiti al consiglio su alcuni parametri (precarico, rake, bumpstop range, ARB): il consiglio
+// non spinge il valore oltre il limite; se l'utente è già oltre, resta fermo e passa in «Già al limite». Solo in sotto e sovrasterzo in curva, solo con il
+// valore impostato, non per le GT4. Il rake si misura in click (post − ant): per le auto con altezze di partenza diverse conta il click, non il valore fisico.
+function limitiStileAttivi(){
+  const cfg = DATA.limiti_stile;
+  if(!cfg || !state.preferenza) return false;
+  if(cfg.solo_problemi && !cfg.solo_problemi.includes(state.problema)) return false;
+  if(cfg.escludi_categorie && cfg.escludi_categorie.includes(state.categoria)) return false;
+  return true;
+}
+function pistaVeloce(){
+  const cfg = DATA.limiti_stile;
+  return !!(cfg && cfg.piste_veloci && state.pista && cfg.piste_veloci.includes(state.pista));
+}
+function regolaStileApplicabile(r){
+  if(r.solo_piste_veloci && !pistaVeloce()) return false;
+  if(r.escludi_piste_veloci && pistaVeloce()) return false;
+  if(r.stili && !r.stili.includes(state.preferenza)) return false;
+  if(r.escludi_layout){
+    const info = getAutoInfo(state.auto);
+    if(info && r.escludi_layout.includes(info.layout)) return false;
+  }
+  return true;
+}
+function nomeStile(){ const s = PREFERENZE.find(p => p.id === state.preferenza); return (s ? s.label : state.preferenza || '').toLowerCase(); }
+// limiti (indici di click) che lo stile mette a `par`: { min, max, rMin, rMax (testo del limite) } o null; la regola più stretta vince
+function limiteStileParametro(par, p){
+  if(!limitiStileAttivi() || p.indice_max == null || p.indice_min == null) return null;
+  const cfg = DATA.limiti_stile, T = cfg.testi, range = p.indice_max - p.indice_min;
+  let min = null, max = null, tMin = '', tMax = '';
+  cfg.regole.forEach(r=>{
+    if(r.parametro !== par || !regolaStileApplicabile(r)) return;
+    let lo = null, hi = null, tLo = '', tHi = '';
+    if(r.tipo === 'rake'){
+      const info = getAutoInfo(state.auto), z = info && r.zone[info.layout], ant = setupAttuale('ride_height_ant');
+      if(!z || ant === null) return;
+      lo = ant + z[0]; hi = ant + z[1];
+      tLo = tHi = T.limite_rake.replace('{a}', z[0]).replace('{b}', z[1]);
+    } else {
+      if(r.posizione_min != null){ lo = p.indice_min + Math.ceil(r.posizione_min * range - 1e-9); tLo = T.limite_min.replace('{x}', Math.round(r.posizione_min * 100) + '%'); }
+      if(r.posizione_max != null){ hi = p.indice_min + Math.floor(r.posizione_max * range + 1e-9); tHi = T.limite_max.replace('{x}', Math.round(r.posizione_max * 100) + '%'); }
+    }
+    if(lo !== null){ lo = Math.min(p.indice_max, Math.max(p.indice_min, lo)); if(min === null || lo > min){ min = lo; tMin = tLo; } }
+    if(hi !== null){ hi = Math.min(p.indice_max, Math.max(p.indice_min, hi)); if(max === null || hi < max){ max = hi; tMax = tHi; } }
+  });
+  return (min === null && max === null) ? null : { min, max, tMin, tMax };
+}
+// testi dei limiti di stile (dati: limiti_stile.testi)
+function testoLimiteStile(m){
+  const T = DATA.limiti_stile.testi, s = m.stile;
+  return (s.oltre ? T.oltre : T.al_limite).replace('{stile}', nomeStile()).replace('{valore}', m.da).replace('{limite}', s.testo);
+}
+function testoParzialeStile(m){
+  return DATA.limiti_stile.testi.parziale.replace('{stile}', nomeStile()).replace('{limite}', m.stile.testo).replace('{a}', m.a);
+}
 // testo di «già al limite» (o di valore anomalo, se il limite viene da una regola dei valori minimi)
 function testoLimite(m){
+  if(m.stile) return testoLimiteStile(m);
   if(m.regola) return (m.sottoMinimo ? m.regola.nota : (m.regola.nota_al_minimo || m.regola.nota)).replace('{valore}', m.da);   // sotto il minimo = valore anomalo; esattamente al minimo = solo «già al minimo»
   return 'il tuo valore (' + m.da + ') è già al ' + (m.pratico != null ? 'minimo consigliato per questa auto (sotto ' + m.pratico + ' è inguidabile)' : m.verso + ' del range');
 }
@@ -117,10 +174,24 @@ function movimento(p, par, segno, richiesto){
   const mr = segno < 0 ? minimoRegola(par, p) : null;
   const vincoloRegola = mr ? Math.min(mr.idx, cur) : null;
   if(mr) minimo = Math.max(minimo, vincoloRegola);
-  const nuovo = Math.min(p.indice_max, Math.max(minimo, cur + segno * richiesto));
+  const senzaStile = Math.min(p.indice_max, Math.max(minimo, cur + segno * richiesto));
+  // limiti dello stile di guida: valgono nella direzione in cui spingono; se il valore è già oltre il limite, il consiglio che lo spinge ancora resta fermo
+  let nuovo = senzaStile, stile = null;
+  const ls = limiteStileParametro(par, p);
+  if(ls){
+    let lo = minimo, hi = p.indice_max;
+    if(segno < 0 && ls.min !== null) lo = Math.max(minimo, Math.min(ls.min, cur));
+    if(segno > 0 && ls.max !== null) hi = Math.min(p.indice_max, Math.max(ls.max, cur));
+    nuovo = Math.min(hi, Math.max(lo, cur + segno * richiesto));
+    if(nuovo !== senzaStile){
+      const limite = segno < 0 ? ls.min : ls.max;
+      stile = { testo: segno < 0 ? ls.tMin : ls.tMax, oltre: segno < 0 ? cur < limite : cur > limite };
+    }
+  }
   const applicato = Math.abs(nuovo - cur);
   return {
-    regola: mr && nuovo === minimo && vincoloRegola === minimo ? mr.regola : null, sottoMinimo: !!mr && cur < mr.idx,
+    stile,
+    regola: !stile && mr && nuovo === minimo && vincoloRegola === minimo ? mr.regola : null, sottoMinimo: !!mr && cur < mr.idx,
     par, cur, nuovo, richiesto, applicato, pratico: segno < 0 && p.limite_pratico_min != null && nuovo === minimo && minimo > p.indice_min ? p.limite_pratico_min : null,
     bloccato: applicato === 0, parziale: applicato > 0 && applicato < richiesto,
     verso: segno > 0 ? 'massimo' : 'minimo',

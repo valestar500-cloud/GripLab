@@ -435,8 +435,8 @@ function creaSliderPillola(cfg){
 }
 const sliderStile = creaSliderPillola({
   boxId:'stile-slider', pistaId:'stile-pista', opzioni:PREFERENZE,
-  indice:()=>{ const i = PREFERENZE.findIndex(p=>p.id===state.preferenza); return i < 0 ? 2 : i; },
-  intensita:v=> Math.min(1, Math.abs(v - 2) / 2),   // tenue sul neutro, piena agli estremi
+  indice:()=>{ const i = PREFERENZE.findIndex(p=>p.id===state.preferenza); return i < 0 ? PREFERENZE.findIndex(p=>p.id===STILE_PREDEFINITO) : i; },
+  intensita:v=> Math.min(1, Math.abs(v - 1.5) / 1.5),   // tenue al centro, piena agli estremi
   dimensione:v=>{ const G = [.6, .6, .6, .6], i = Math.min(G.length - 2, Math.max(0, Math.floor(v))); return G[i] + (G[i + 1] - G[i]) * (v - i); },
   scelta:i=>{ if(PREFERENZE[i].id === state.preferenza) return; state.preferenza = PREFERENZE[i].id; saveState(); render(); }
 });
