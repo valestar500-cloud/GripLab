@@ -91,6 +91,8 @@ function init(){
     4: { title:'Rifinitura', desc:DATA.meta.priorita["4"] }
   };
   loadState();
+  // niente zoom con il pizzico (Safari su iPhone ignora user-scalable=no: si ferma l'evento proprietario di Safari); il zoom da campo di testo lo evita il CSS a 16px
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
   bottoniAperti = !!state.problema;   // una scelta già salvata si vede subito; altrimenti solo la barra della chat
   initConsigliSetup();
   initTestoProblema();

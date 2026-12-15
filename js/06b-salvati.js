@@ -95,6 +95,7 @@ function disegnaPillSalva(stato, testoFatto){
   p.dataset.chiave = chiaveSetup();
   p.dataset.stato = stato;
   clearTimeout(timerSalva);
+  const prima = nuova ? null : p.getBoundingClientRect();   // misura prima del cambio, per animare la larghezza
   p.innerHTML = '';
   if(stato === 'invito'){
     p.appendChild(el('span', 'salva-testo', 'Setup modificato'));
@@ -113,11 +114,27 @@ function disegnaPillSalva(stato, testoFatto){
     p.appendChild(inp);
     p.appendChild(bottonePill('Salva', true, ()=> finisciSalva(inp.value)));
     p.appendChild(bottonePill('Indietro', false, ()=> disegnaPillSalva('nome')));
-    setTimeout(()=> inp.focus(), 0);
+    inp.focus({ preventScroll:true });   // subito, dentro il tocco: su iPhone solo così si apre la tastiera
   } else {
     p.appendChild(el('span', 'salva-testo', testoFatto || 'Salvato'));
     timerSalva = setTimeout(()=> chiudiPillSalva(), 2300);
   }
+  if(prima) animaCambioPill(p, prima);
+}
+// Il cambio di stato della pillola: la larghezza passa dalla misura di prima a quella di dopo (resta centrata) e il contenuto nuovo entra a cascata con la solita
+// curva di apertura (Web Animations; nessuna animazione con «riduci animazioni»)
+function animaCambioPill(p, prima){
+  if(stileRidotto() || !p.animate) return;
+  const dopo = p.getBoundingClientRect(), ease = 'cubic-bezier(.32,.72,0,1)';
+  if(Math.abs(prima.width - dopo.width) > 1){
+    p.style.overflow = 'hidden';
+    const fine = ()=>{ p.style.overflow = ''; };
+    const a = p.animate([{ width:prima.width + 'px' }, { width:dopo.width + 'px' }], { duration:420 * SLOW, easing:ease });
+    a.onfinish = fine; setTimeout(fine, 420 * SLOW + 150);
+  }
+  Array.from(p.children).forEach((c, i)=>{
+    c.animate([{ opacity:0, transform:'translateY(8px) scale(.96)' }, { opacity:1, transform:'none' }], { duration:340 * SLOW, delay:(70 + i * 55) * SLOW, easing:ease, fill:'backwards' });
+  });
 }
 function finisciSalva(nome){
   const p = document.getElementById('salva-pill');
