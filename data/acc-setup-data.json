@@ -52,13 +52,10 @@
               "livello": 1,
               "parametri": [
                 {
-                  "parametro": "brake_bias"
-                },
-                {
                   "parametro": "arb_ant"
                 },
                 {
-                  "parametro": "arb_post"
+                  "parametro": "precarico_differenziale"
                 }
               ]
             },
@@ -66,13 +63,25 @@
               "livello": 2,
               "parametri": [
                 {
-                  "parametro": "bump_stop_range_ant"
-                },
-                {
                   "parametro": "bump_stop_range_post"
                 },
                 {
+                  "parametro": "arb_post"
+                },
+                {
+                  "parametro": "molle_ant"
+                },
+                {
+                  "parametro": "molle_post"
+                },
+                {
+                  "parametro": "bump_stop_range_ant"
+                },
+                {
                   "parametro": "ride_height_post"
+                },
+                {
+                  "parametro": "brake_bias"
                 }
               ]
             },
@@ -86,12 +95,8 @@
                   "parametro": "bump_stop_post"
                 },
                 {
-                  "parametro": "molle_ant"
+                  "parametro": "toe_ant"
                 },
-                {
-                  "parametro": "molle_post"
-                },
-                {"parametro": "toe_ant"},
                 {
                   "parametro": "toe_post"
                 }
@@ -201,9 +206,6 @@
               "livello": 1,
               "parametri": [
                 {
-                  "parametro": "brake_bias"
-                },
-                {
                   "parametro": "arb_ant"
                 },
                 {
@@ -212,6 +214,9 @@
                 {
                   "parametro": "ride_height_post",
                   "percentuale": "media"
+                },
+                {
+                  "parametro": "precarico_differenziale"
                 }
               ]
             },
@@ -227,6 +232,9 @@
                 {
                   "parametro": "ala_post",
                   "percentuale": "lieve"
+                },
+                {
+                  "parametro": "brake_bias"
                 }
               ]
             },
@@ -296,11 +304,7 @@
                   "percentuale": "media"
                 },
                 {
-                  "parametro": "arb_post",
-                  "percentuale": "media"
-                },
-                {
-                  "parametro": "molle_ant",
+                  "parametro": "precarico_differenziale",
                   "percentuale": "lieve"
                 }
               ]
@@ -309,15 +313,23 @@
               "livello": 2,
               "parametri": [
                 {
+                  "parametro": "arb_post",
+                  "percentuale": "media"
+                },
+                {
+                  "parametro": "molle_ant",
+                  "percentuale": "lieve"
+                },
+                {
                   "parametro": "molle_post",
                   "percentuale": "lieve"
                 },
                 {
-                  "parametro": "precarico_differenziale",
+                  "parametro": "bump_stop_range_ant",
                   "percentuale": "lieve"
                 },
                 {
-                  "parametro": "camber_ant",
+                  "parametro": "ride_height_post",
                   "percentuale": "lieve"
                 }
               ]
@@ -326,20 +338,18 @@
               "livello": 3,
               "parametri": [
                 {
-                  "parametro": "ride_height_post",
-                  "percentuale": "lieve"
-                },
-                {
-                  "parametro": "bump_stop_range_ant",
-                  "percentuale": "lieve"
-                },
-                {
                   "parametro": "bump_stop_ant",
                   "percentuale": "lieve"
                 },
-                {"parametro": "toe_ant"},
+                {
+                  "parametro": "toe_ant"
+                },
                 {
                   "parametro": "toe_post"
+                },
+                {
+                  "parametro": "camber_ant",
+                  "percentuale": "lieve"
                 }
               ]
             },
@@ -465,16 +475,16 @@
                   "percentuale": "media"
                 },
                 {
-                  "parametro": "arb_post",
-                  "percentuale": "media"
-                },
-                {
                   "parametro": "molle_ant",
                   "percentuale": "lieve"
                 },
                 {
                   "parametro": "ride_height_post",
                   "percentuale": "media"
+                },
+                {
+                  "parametro": "precarico_differenziale",
+                  "percentuale": "lieve"
                 }
               ]
             },
@@ -482,11 +492,11 @@
               "livello": 2,
               "parametri": [
                 {
-                  "parametro": "molle_post",
-                  "percentuale": "lieve"
+                  "parametro": "arb_post",
+                  "percentuale": "media"
                 },
                 {
-                  "parametro": "precarico_differenziale",
+                  "parametro": "molle_post",
                   "percentuale": "lieve"
                 },
                 {
@@ -763,27 +773,7 @@
               "livello": 1,
               "parametri": [
                 {
-                  "parametro": "brake_bias"
-                },
-                {
                   "parametro": "arb_ant"
-                },
-                {
-                  "parametro": "arb_post"
-                }
-              ]
-            },
-            {
-              "livello": 2,
-              "parametri": [
-                {
-                  "parametro": "bump_stop_range_ant"
-                },
-                {
-                  "parametro": "bump_stop_range_post"
-                },
-                {
-                  "parametro": "ride_height_post"
                 },
                 {
                   "parametro": "precarico_differenziale",
@@ -792,15 +782,37 @@
               ]
             },
             {
-              "livello": 3,
+              "livello": 2,
               "parametri": [
+                {
+                  "parametro": "bump_stop_range_post"
+                },
+                {
+                  "parametro": "arb_post"
+                },
                 {
                   "parametro": "molle_ant"
                 },
                 {
                   "parametro": "molle_post"
                 },
-                {"parametro": "toe_ant"},
+                {
+                  "parametro": "bump_stop_range_ant"
+                },
+                {
+                  "parametro": "ride_height_post"
+                },
+                {
+                  "parametro": "brake_bias"
+                }
+              ]
+            },
+            {
+              "livello": 3,
+              "parametri": [
+                {
+                  "parametro": "toe_ant"
+                },
                 {
                   "parametro": "toe_post"
                 }
@@ -900,9 +912,6 @@
               "livello": 1,
               "parametri": [
                 {
-                  "parametro": "brake_bias"
-                },
-                {
                   "parametro": "arb_ant"
                 },
                 {
@@ -911,6 +920,10 @@
                 {
                   "parametro": "ride_height_post",
                   "percentuale": "media"
+                },
+                {
+                  "parametro": "precarico_differenziale",
+                  "percentuale": "lieve"
                 }
               ]
             },
@@ -924,12 +937,11 @@
                   "parametro": "bump_stop_range_post"
                 },
                 {
-                  "parametro": "precarico_differenziale",
+                  "parametro": "ala_post",
                   "percentuale": "lieve"
                 },
                 {
-                  "parametro": "ala_post",
-                  "percentuale": "lieve"
+                  "parametro": "brake_bias"
                 }
               ]
             },
@@ -983,11 +995,7 @@
                   "percentuale": "media"
                 },
                 {
-                  "parametro": "arb_post",
-                  "percentuale": "media"
-                },
-                {
-                  "parametro": "molle_ant",
+                  "parametro": "precarico_differenziale",
                   "percentuale": "lieve"
                 }
               ]
@@ -996,15 +1004,23 @@
               "livello": 2,
               "parametri": [
                 {
+                  "parametro": "arb_post",
+                  "percentuale": "media"
+                },
+                {
+                  "parametro": "molle_ant",
+                  "percentuale": "lieve"
+                },
+                {
                   "parametro": "molle_post",
                   "percentuale": "lieve"
                 },
                 {
-                  "parametro": "camber_ant",
+                  "parametro": "bump_stop_range_ant",
                   "percentuale": "lieve"
                 },
                 {
-                  "parametro": "precarico_differenziale",
+                  "parametro": "ride_height_post",
                   "percentuale": "lieve"
                 }
               ]
@@ -1013,15 +1029,11 @@
               "livello": 3,
               "parametri": [
                 {
-                  "parametro": "ride_height_post",
-                  "percentuale": "lieve"
-                },
-                {
-                  "parametro": "bump_stop_range_ant",
-                  "percentuale": "lieve"
-                },
-                {
                   "parametro": "toe_post"
+                },
+                {
+                  "parametro": "camber_ant",
+                  "percentuale": "lieve"
                 }
               ]
             },
@@ -1126,16 +1138,16 @@
                   "percentuale": "media"
                 },
                 {
-                  "parametro": "arb_post",
-                  "percentuale": "media"
-                },
-                {
                   "parametro": "molle_ant",
                   "percentuale": "lieve"
                 },
                 {
                   "parametro": "ride_height_post",
                   "percentuale": "media"
+                },
+                {
+                  "parametro": "precarico_differenziale",
+                  "percentuale": "lieve"
                 }
               ]
             },
@@ -1143,15 +1155,15 @@
               "livello": 2,
               "parametri": [
                 {
+                  "parametro": "arb_post",
+                  "percentuale": "media"
+                },
+                {
                   "parametro": "molle_post",
                   "percentuale": "lieve"
                 },
                 {
                   "parametro": "camber_ant",
-                  "percentuale": "lieve"
-                },
-                {
-                  "parametro": "precarico_differenziale",
                   "percentuale": "lieve"
                 },
                 {
@@ -1502,7 +1514,6 @@
             {
               "livello": 1,
               "parametri": [
-                "brake_bias",
                 "ride_height_post"
               ]
             },
@@ -1512,7 +1523,8 @@
                 "bump_stop_range_ant",
                 "bump_stop_range_post",
                 "arb_ant",
-                "ala_post"
+                "ala_post",
+                "brake_bias"
               ]
             },
             {
@@ -1835,7 +1847,6 @@
             {
               "livello": 1,
               "parametri": [
-                "brake_bias",
                 "ride_height_post"
               ]
             },
@@ -1846,7 +1857,8 @@
                 "bump_stop_range_post",
                 "arb_ant",
                 "precarico_differenziale",
-                "ala_post"
+                "ala_post",
+                "brake_bias"
               ]
             },
             {
@@ -3335,8 +3347,8 @@
       "senso_marcia": "orario",
       "curve_sinistra": 6,
       "curve_destra": 10,
-      "aero_livello": 3,
-      "aero_livello_gt4": 1,  
+      "aero_livello": 4,
+      "aero_livello_gt4": 0,
       "consigli_base": []
     },
     {
@@ -5348,7 +5360,6 @@
           {
             "livello": 1,
             "parametri": [
-              "brake_bias",
               "abs"
             ]
           },
@@ -5357,14 +5368,15 @@
             "parametri": [
               "toe_post",
               "arb_post",
-              "caster_ant"
+              "caster_ant",
+              "brake_bias"
             ]
           },
           {
             "livello": 3,
             "parametri": [
               "molle_post",
-                "molle_ant",
+              "molle_ant",
               "ride_height_post",
               "toe_ant"
             ]
