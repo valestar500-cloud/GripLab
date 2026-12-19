@@ -1219,3 +1219,8 @@ html{ touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust
 @media (hover:none) and (pointer:coarse){
   input:not([type=range]):not([type=file]):not([type=checkbox]):not([type=radio]), textarea, select{ font-size:16px !important; }
 }
+/* Telefono: i bottoni di fase e problema sono più alti del 20% (da 38 a circa 46 px) perché risultavano schiacciati (prova, richiesta di Vale 19/12/2026).
+   Per tornare indietro basta cancellare questo blocco. */
+@media (max-width:600px){
+  #fase-choices .choice-btn, #problema-choices .choice-btn{ padding-block:12.8px; }
+}
