@@ -353,7 +353,8 @@ function quantitaReale(a){
   const p = auto && auto.parametri[a.parametro];
   if(!p || !p.compilato || p.non_disponibile || p.incongruenza || p.indice_max == null || !p.passo) return null;
   const range = p.range_utile ? p.range_utile.click : p.indice_max - p.indice_min;   // range_utile: uso reale (toe), le percentuali valgono su quello
-  const fisso = scala.click_fissi && scala.click_fissi[a.parametro];
+  let fisso = scala.click_fissi && scala.click_fissi[a.parametro];
+  if(fisso && typeof fisso === 'object') fisso = fisso[a.direzione] || 0;   // { riduci: 1 }: il numero fisso vale solo per quella direzione (ala posteriore)
   // click_minimo_sintomo (dati): con range ampio, il sintomo indicato e il valore impostato dall'utente in una certa zona del range,
   // il parametro si muove di almeno N click (es. barre in sottosterzo: posteriore nel primo 15%, anteriore oltre il 50%)
   const cm = scala.click_minimo_sintomo;
