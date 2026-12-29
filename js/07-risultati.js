@@ -256,7 +256,7 @@ function renderResults(){
   }
 
   const curvaSc = curvaScelta();
-  if(curvaSc){
+  if(curvaSc && curvaSc.tecnica_guida && curvaSc.tecnica_guida.length){
     html += '<div class="tecnica-guida"><h3 class="tecnica-guida-title">Tecnica di guida · ' + escapeHtml(curvaSc.nome) + '</h3><ul>';
     curvaSc.tecnica_guida.forEach(t=> html += '<li>'+escapeHtml(t)+'</li>');
     html += '</ul></div>';

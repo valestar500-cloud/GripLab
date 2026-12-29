@@ -24,6 +24,7 @@
       "curve": [
         {
           "nome": "Variante del Rettifilo",
+          "tratto": [0.16, 0.185],
           "sinonimi": [
             "Prima Variante",
             "prima variante",
@@ -42,13 +43,14 @@
           "tecnica_guida": [
             "Frena forte poco prima del cartello dei 150 m e porta il trail braking fino alla corda della prima curva: corda tardiva.",
             "Nella prima curva tieni il cordolo piatto interno ma evita il cordolo a salsiccia.",
-            "Nella seconda evita il cordolo interno a salsiccia: fa intervenire il controllo di trazione e fa perdere trazione. Un colpetto di gas, rilascia e un tocco di freno.",
+            "Nella seconda evita il cordolo interno a salsiccia: Un colpetto di gas, rilascia e un tocco di freno.",
             "Girare troppo presto compromette tutta la sequenza."
           ],
           "fonte_tecnica": "Coach Dave Academy, Solox e Full Grip Motorsport (guide online sul Monza di ACC GT3): da verificare e correggere"
         },
         {
           "nome": "Curva Grande",
+          "tratto": [0.21, 0.335],
           "sinonimi": [
             "Biassono",
             "curva di biassono",
@@ -62,7 +64,7 @@
           "fase_critica": "apex",
           "descrizione_fonte": "Lunga curva a destra veloce dopo la prima variante (chiamata Biassono nelle fonti recenti).",
           "tecnica_guida": [
-            "Si fa quasi sempre in pieno, ma è ingannevole: sterzo morbido e progressivo.",
+            "Si fa sempre in pieno, ma è ingannevole: sterzo morbido e progressivo.",
             "In gara un piccolo rilascio può aiutare; non rallentare più del necessario.",
             "In uscita resta a destra per preparare la Roggia."
           ],
@@ -70,6 +72,7 @@
         },
         {
           "nome": "Variante della Roggia",
+          "tratto": [0.368, 0.403],
           "sinonimi": [
             "Roggia",
             "Seconda Variante",
@@ -85,15 +88,16 @@
           "fase_critica": "ingresso",
           "descrizione_fonte": "Seconda chicane, dopo la Curva Grande.",
           "tecnica_guida": [
-            "Frenata e scalata alla seconda: corda tardiva, appena larga del cordolo arancione. Punto di staccata: fine del guardrail",
-            "Il trail braking aiuta a ruotare nella prima curva.",
-            "Seconda curva: resta il più a sinistra possibile e arriva con almeno mezzo gas.",
+            "Frenata dritto e scalata alla seconda: corda tardiva, appena larga del cordolo arancione. Punto di staccata: fine del guardrail",
+            "Il trail braking aiuta a ruotare nella prima curva ma bisogna arrivare al cordolo senza freno schiacciato per non rovinare la traiettoria.",
+            "Seconda curva: resta leggermente a sinistra e arriva con almeno mezzo gas.",
             "Se devi sollevare del tutto nella seconda curva, hai portato troppa velocità nella prima."
           ],
           "fonte_tecnica": "Coach Dave Academy, Solox e Full Grip Motorsport (guide online sul Monza di ACC GT3): da verificare e correggere"
         },
         {
           "nome": "Lesmo 1",
+          "tratto": [0.424, 0.467],
           "sinonimi": [
             "Prima di Lesmo",
             "primo lesmo",
@@ -110,13 +114,14 @@
           "descrizione_fonte": "Curva a destra veloce-media (in passato chiamata Curva della Querce).",
           "tecnica_guida": [
             "Frena intorno al cartello dei 50 m e scala alla terza.",
-            "Corda stretta, dove finisce il guardrail interno; poi gas deciso e apri lo sterzo presto.",
+            "Corda medio-tardiva, apex poco prima della fine del guardrail interno; poi gas deciso e apri lo sterzo presto.",
             "I limiti di pista sono generosi in uscita: usa il verde. Rallentare troppo all'ingresso fa perdere tempo sul rettilineo verso la Lesmo 2."
           ],
           "fonte_tecnica": "Coach Dave Academy, Solox e Full Grip Motorsport (guide online sul Monza di ACC GT3): da verificare e correggere"
         },
         {
           "nome": "Lesmo 2",
+          "tratto": [0.486, 0.521],
           "sinonimi": [
             "Seconda di Lesmo",
             "secondo lesmo",
@@ -133,14 +138,15 @@
           "fase_critica": "uscita",
           "descrizione_fonte": "Seconda curva a destra, più stretta della prima; in passato anche Curva dei 100 Metri e Curva del Bosco dei Cervi.",
           "tecnica_guida": [
-            "Frenata leggera intorno ai 50 m, scala alla terza (con alcune auto la seconda).",
-            "Corda medio-tardiva: il cordolo dipinto si può usare, ma può destabilizzare l'auto, quindi non esagerare.",
+            "Frenata forte e dritto a 50 m, scala alla terza (con alcune auto la seconda).",
+            "Corda medio-tardiva: il cordolo dipinto si può usare, ma può destabilizzare alcune auto, in condizioni wet non va toccato.",
             "Gas pieno appena possibile: qui sono frequenti i testacoda."
           ],
           "fonte_tecnica": "Coach Dave Academy, Solox e Full Grip Motorsport (guide online sul Monza di ACC GT3): da verificare e correggere"
         },
         {
           "nome": "Variante Ascari",
+          "tratto": [0.665, 0.72],
           "sinonimi": [
             "Ascari",
             "chicane ascari",
@@ -158,13 +164,14 @@
           "descrizione_fonte": "Sequenza sinistra-destra-sinistra a velocità medio-alta prima del rettilineo opposto.",
           "tecnica_guida": [
             "Prima curva: resta a destra, frena alla macchia arancione sul guardrail e scala alla terza.",
-            "Sacrifica l'ingresso per proteggere l'uscita: conta la velocità sul rettilineo.",
-            "Seconda curva: quasi gas pieno. Terza curva: corda tardiva, per uscire meglio; i limiti di pista in uscita sono controllati."
+            "Sacrifica l'ingresso per proteggere l'uscita (conta la velocità sul rettilineo): metti le ruote di sinistra sul cordolo interno.",
+            "Seconda curva: quasi gas pieno mettendo le ruote di destra sui primi 2 cordoli a salsiccia. Terza curva: corda tardiva, per uscire meglio; con macchine a motore anteriore si può salire aggressivamente sul cordolo a salsiccia; i limiti di pista in uscita sono controllati."
           ],
           "fonte_tecnica": "Coach Dave Academy, Solox e Full Grip Motorsport (guide online sul Monza di ACC GT3): da verificare e correggere"
         },
         {
           "nome": "Parabolica",
+          "tratto": [0.87, 0.97],
           "sinonimi": [
             "Curva Alboreto",
             "curva alboreto",
@@ -179,9 +186,9 @@
           "fase_critica": "ingresso",
           "descrizione_fonte": "Ultima curva a destra di quasi 180 gradi che porta al rettilineo; rinominata Curva Alboreto, ma si dice ancora Parabolica.",
           "tecnica_guida": [
-            "Frena al cartello dei 100 m (a sinistra) e mantieni il trail braking fino alla corda; scala alla terza.",
-            "La posizione della corda è discussa (alcune guide presto, altre tardi): scegli in base all'uscita.",
-            "Gas progressivo in uscita: se è troppo duro perdi velocità. Usa la via di fuga, evita il cordolo giallo."
+            "Frena dritto al cartello dei 100 m (stai a sinistra) e mantieni il trail braking fino alla corda; scala alla terza.",
+            "La posizione della corda è leggermente anticipata, bisogna tendere a seguire le tracce delle gomme in ingresso",
+            "Gas progressivo in uscita: se la macchina sovrasterza bisogna correggere il setup. Per gli Hotlap non rimanere esterno perchè si può perdere tempo."
           ],
           "fonte_tecnica": "Coach Dave Academy, Solox e Full Grip Motorsport (guide online sul Monza di ACC GT3): da verificare e correggere"
         }

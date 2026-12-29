@@ -49,7 +49,7 @@ function frasiNomiCurve(){
 // Curve della pista scelta con la tecnica scritta (acc-curve-piste.json): la chat le propone dopo aver capito il problema
 function curveDellaPista(){
   const v = CURVE_PISTE && CURVE_PISTE.piste && CURVE_PISTE.piste[state.pista];
-  return v ? (v.curve || []).filter(c => TIPO_CURVA_A_FASCIA[c.tipo] && c.tecnica_guida && c.tecnica_guida.length) : [];
+  return v ? (v.curve || []).filter(c => TIPO_CURVA_A_FASCIA[c.tipo] && ((c.tecnica_guida && c.tecnica_guida.length) || Array.isArray(c.tratto))) : [];   // con il testo o sulla mappa delle curve
 }
 // la curva scelta vale solo se il problema è di curva e se il tipo coincide con la velocità impostata
 function curvaScelta(){

@@ -1225,3 +1225,71 @@ html{ touch-action:manipulation; -webkit-text-size-adjust:100%; text-size-adjust
 @media (max-width:600px){
   #fase-choices .choice-btn, #problema-choices .choice-btn{ padding-block:12.8px; }
 }
+
+/* ---------- Mappa delle curve: «In quale curva?» (js/10b-curve.js, prova del 29/12/2026, per ora solo Monza) ----------
+   Il giro è una linea sottile e spenta; i tratti delle curve sono più spessi e chiari, si accendono al passaggio del mouse
+   e la curva scelta diventa bianca con un alone (come il bottone attivo), mentre le altre si attenuano. I nomi sono pillole di vetro
+   «sospese» (stesse ombre dei bottoni). All'entrata il giro si disegna, poi i tratti si accendono uno dopo l'altro e i nomi scendono a cascata. */
+.curva-mappa{ --cm-t:calc(.35s * var(--slow)); }
+.curva-mappa .cm-area{ position:relative; }   /* margini calcolati da posizionaNomi */
+.curva-mappa .cm-svg{ display:block; width:100%; height:auto; overflow:visible; }
+.cm-giro{ fill:none; stroke:color-mix(in srgb, var(--text) 22%, transparent); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.cm-curva{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.cm-curva path{ fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.cm-tratto{ stroke:color-mix(in srgb, var(--text) 62%, transparent); stroke-width:7; transition:stroke var(--cm-t), stroke-width var(--cm-t), opacity var(--cm-t); }
+.cm-alone{ stroke:var(--accent); stroke-width:16; opacity:0; filter:blur(5px); transition:opacity var(--cm-t); }
+.cm-tocco{ stroke:transparent; stroke-width:30; pointer-events:stroke; }
+.cm-curva.sopra .cm-tratto{ stroke:color-mix(in srgb, var(--text) 90%, transparent); stroke-width:9; }
+.cm-curva.sopra .cm-alone{ opacity:.18; }
+.cm-curva.attiva .cm-tratto{ stroke:var(--accent); stroke-width:9; }
+.cm-curva.attiva .cm-alone{ opacity:.55; }
+.curva-mappa.con-scelta .cm-curva:not(.attiva):not(.sopra) .cm-tratto,
+.cm-curva.altro-tipo:not(.sopra) .cm-tratto{ opacity:.45; }
+
+.cm-nome{
+  position:absolute; left:50%; top:50%; translate:-50% -50%; z-index:1;
+  font:inherit; font-size:11.5px; font-weight:600; line-height:1; white-space:nowrap; letter-spacing:.01em;
+  padding:6px 10px; border-radius:999px; cursor:pointer; color:var(--text);
+  background:color-mix(in srgb, var(--surface-2) 62%, transparent);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border:1px solid color-mix(in srgb, var(--text) var(--bordo-btn), transparent);
+  box-shadow:var(--ombra-btn); margin-top:-2px;
+  transition:background var(--cm-t), color var(--cm-t), opacity var(--cm-t), margin-top var(--cm-t), box-shadow var(--cm-t), transform calc(.2s * var(--slow));
+  -webkit-tap-highlight-color:transparent;
+}
+.cm-nome.sopra{ margin-top:-4px; }
+.cm-nome:active{ transform:scale(.95); }
+.cm-nome:focus{ outline:none; }
+.cm-nome:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cm-nome.attiva{ background:var(--accent); color:var(--accent-text); box-shadow:var(--ombra-btn), 0 0 18px 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+.curva-mappa.con-scelta .cm-nome:not(.attiva):not(.sopra), .cm-nome.altro-tipo:not(.sopra){ opacity:.55; }
+
+.cm-didascalia{ min-height:2.6em; margin:4px 2px 0; font-size:12.5px; line-height:1.45; color:var(--muted); text-align:center; }
+.cm-didascalia b{ color:var(--text); font-weight:600; }
+.cm-didascalia .cm-togli{ display:block; font-size:11px; opacity:.75; }
+.cm-didascalia.cambia{ animation:cmDida calc(.35s * var(--slow)) ease-out; }
+@keyframes cmDida{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+
+/* entrata */
+.curva-mappa.entra .cm-giro{ stroke-dasharray:1; animation:cmDisegna calc(1.1s * var(--slow)) cubic-bezier(.32,.72,0,1) both; }
+.curva-mappa.entra .cm-tratto{ stroke-dasharray:1; animation:cmDisegna calc(.55s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 90ms + 650ms) * var(--slow)); }
+.curva-mappa.entra .cm-nome{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc((var(--i,0) * 90ms + 800ms) * var(--slow)); }
+.curva-mappa.entra .cm-didascalia{ animation:rvIn calc(.8s * var(--slow)) ease-out both; animation-delay:calc(1.4s * var(--slow)); }
+@keyframes cmDisegna{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
+@media (max-width:600px){ .cm-nome{ font-size:11px; padding:5px 8px; } }
+@media (prefers-reduced-motion: reduce){ .curva-mappa *, .curva-mappa .cm-didascalia{ animation:none !important; transition:none !important; } }
+/* «In quale curva?» a tendina, chiusa di base (richiesta di Vale 29/12/2026: occupa molto spazio e non è fondamentale); stato in state.mappaCurveAperta */
+.cm-testa{ display:flex; align-items:center; gap:8px; width:100%; padding:2px 0; margin-bottom:2px; border:none; background:none; cursor:pointer; font:inherit; text-align:left; color:var(--muted); -webkit-tap-highlight-color:transparent; }
+.cm-testa .txt{ font-size:12.5px; font-weight:500; }
+.cm-testa:hover .txt{ color:var(--text); }
+.cm-testa-scelta{ font-size:12px; font-weight:600; color:var(--text); padding:2px 9px; border-radius:999px; background:color-mix(in srgb, var(--text) 8%, transparent); }
+.cm-testa-scelta:empty{ display:none; }
+.cm-testa svg{ margin-left:auto; flex:none; opacity:.8; transition:transform calc(.3s * var(--slow)) ease; }
+#curva-step.cm-aperta .cm-testa svg{ transform:rotate(180deg); }
+.cm-testa:focus{ outline:none; }
+.cm-testa:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+.cm-corpo{ display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows calc(.4s * var(--slow)) cubic-bezier(.22,1,.36,1), opacity calc(.3s * var(--slow)) ease; }
+#curva-step.cm-aperta .cm-corpo{ grid-template-rows:1fr; opacity:1; }
+.cm-corpo-in{ min-height:0; overflow:hidden; margin:0 -6px; }
+.cm-corpo-in > .curva-mappa{ padding:4px 6px 6px; }   /* lo spazio intorno lascia vedere le ombre dei nomi (sta dentro, così da chiusa l'altezza è 0) */
+@media (prefers-reduced-motion: reduce){ .cm-corpo, .cm-testa svg{ transition:none; } }

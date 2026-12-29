@@ -51,6 +51,7 @@ function updateFaseVisibility(){
     setStepVisible(document.getElementById('problema-step'), vis.problema);
     setStepVisible(document.getElementById('fase-step'), needsFase && vis.fase);
   }
+  setStepVisible(document.getElementById('curva-step'), needsFase && !!state.fase && vis.velocita && mappaCurveDisponibile());   // mappa delle curve (10b-curve.js), solo per le piste con i tratti
   setStepVisible(document.getElementById('velocita-step'), needsFase && !!state.fase && vis.velocita);
   if(!needsFase) state.velocita_curva = '';
   setStepVisible(document.getElementById('gomme-step'), !!(def && def.temperatura));
@@ -89,6 +90,7 @@ function render(){
   renderFaseChoices();
   renderSottocasoChoices();
   renderVelocitaChoices();
+  renderCurvaMappa();
   renderGommeModalitaChoices();
   renderWheelGrid();
   animaGriglia();

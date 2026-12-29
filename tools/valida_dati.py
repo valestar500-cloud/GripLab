@@ -70,6 +70,12 @@ for nome in mappe['auto']:
     if nome not in auto_dati: err(f'acc-auto-mappe.json: «{nome}» non è tra le auto di acc-setup-data.json')
 for nome in curve['piste']:
     if nome not in piste: err(f'acc-curve-piste.json: pista «{nome}» non esiste in acc-setup-data.json')
+    # tratto = [inizio, fine] in frazioni del giro disegnato nel tracciato.svg (mappa delle curve, js/10b-curve.js)
+    for c in curve['piste'][nome].get('curve', []):
+        t = c.get('tratto')
+        if t is None: continue
+        if not (isinstance(t, list) and len(t) == 2 and all(isinstance(x, (int, float)) for x in t) and 0 <= t[0] < t[1] <= 1):
+            err(f'acc-curve-piste.json: {nome} · «{c.get("nome")}»: tratto {t} non valido (servono due numeri tra 0 e 1, il primo minore)')
 
 def controlla_piste(elenco, dove):
     for p in elenco or []:
